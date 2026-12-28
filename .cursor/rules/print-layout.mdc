@@ -1,0 +1,17 @@
+---
+description: Physical layout and privacy rules for the ID card print page
+alwaysApply: true
+---
+
+# Print layout
+
+Keep the shop page a single static `index.html` until the owner asks to split it. No backend and no bundler.
+
+- Calculate layout in millimetres. The default card is 85.6 × 54 mm.
+- Preview, print, PDF, and PNG must all call `draw`. Screen-only guides check the `preview` flag.
+- Add every new setting to `keys`, and keep older settings JSON importable.
+- Do not upload, log, or put card images in `localStorage`. Keep the Content-Security-Policy meta tag.
+- Do not animate the card preview. The preview must match the printed sheet.
+- After interface changes, check desktop, tablet, and phone widths.
+
+The current `index.html` may be a placeholder (`data-placeholder="true"`). Do not pretend it is the print engine. Wait for the owner to drop in the real file, then follow `doc/todo.pending.md`.

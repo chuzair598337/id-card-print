@@ -1,0 +1,19 @@
+# Customer scans and exports
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.pdf
+card-print-settings*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dev-only test tooling (not part of the published page)
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>ID Card Print Sheet</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e5e4;
+      --paper: #fafaf9;
+      --accent: #9a3412;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #fafaf9;
+        --muted: #a8a29e;
+        --line: #44403c;
+        --paper: #1c1917;
+        --accent: #fdba74;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main {
+      width: min(40rem, 100%);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 24px;
+    }
+    p { color: var(--muted); line-height: 1.5; }
+    .mark {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 { margin: 0 0 12px; font-size: 1.75rem; }
+    ul { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+    li + li { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <main data-placeholder="true">
+    <p class="mark">Temporary page</p>
+    <h1>ID Card Print Sheet</h1>
+    <p>The print layout is not on this page yet. Card images will be processed in the browser and are never uploaded.</p>
+    <ul>
+      <li>Replace this file with the single-file app. Keep the name <code>index.html</code>.</li>
+      <li>Shops print CNIC, licence, vehicle, student, and employee cards at true size.</li>
+      <li>Production is the <code>main</code> branch on GitHub Pages.</li>
+    </ul>
+  </main>
+</body>
+</html>

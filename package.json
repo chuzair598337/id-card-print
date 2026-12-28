@@ -1,0 +1,12 @@
+{
+  "name": "id-card-print",
+  "private": true,
+  "description": "Dev-only tests. The shop page is static and has no build step.",
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}

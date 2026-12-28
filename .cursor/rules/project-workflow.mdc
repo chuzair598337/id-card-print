@@ -1,0 +1,24 @@
+---
+description: Branch workflow and doc handoff for this print shop page
+alwaysApply: true
+---
+
+# Project workflow
+
+Read `doc/deferred.md`, then `doc/todo.pending.md`, then `doc/features.md` before changing the product.
+
+- Do not implement anything listed in `doc/deferred.md`.
+- Take the next item from `doc/todo.pending.md`. When it is done, remove it there and add it to `doc/features.md`.
+- If the owner rejects an idea, add it to `doc/deferred.md` with a one-line reason.
+- Work on `development` or a branch cut from `development`. `main` is the live GitHub Pages site. Merge to `main` only after tests pass and the owner accepts the change.
+- Never commit customer scans or exports: `*.png`, `*.jpg`, `*.jpeg`, `*.webp`, `*.heic`, `*.pdf`, or `card-print-settings*.json`.
+- Run `git status` before every commit and confirm no customer file is listed.
+
+```powershell
+# Good: feature work stays off main
+git switch development
+git switch -c feature/card-spacing
+
+# Bad: committing a customer scan
+git add customer-cnic.png
+```
