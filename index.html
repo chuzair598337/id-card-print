@@ -1,623 +1,1896 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
-<title>ID Card Print Sheet</title>
-<meta name="claude:search" content="Prints CNIC, driving licence, vehicle and other ID-1 cards at true size, in single or multiple copies on A4 and other paper. Add images, adjust layout in a sidebar, save settings as JSON, and download PDF or PNG.">
-<style>
-:root{color-scheme:light;--bg:#eef2f1;--panel:#fff;--mat:#cfd8d5;--ink:#14201c;--mute:#52615c;--line:#c5cfcb;--go:#0b6b4f;--soft:#dcefe8;--on:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151b19;--panel:#1e2624;--mat:#2b3633;--ink:#e8efec;--mute:#a3b3ad;--line:#3b4844;--go:#4fc39c;--soft:#1f3b32;--on:#06231a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#151b19;--panel:#1e2624;--mat:#2b3633;--ink:#e8efec;--mute:#a3b3ad;--line:#3b4844;--go:#4fc39c;--soft:#1f3b32;--on:#06231a}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
-#app{display:grid;grid-template:"nav panel main" 100%/84px 320px minmax(0,1fr);height:100%}
-nav{grid-area:nav;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:8px}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;padding:9px 2px;font-size:12px}
-nav button[aria-selected=true]{background:var(--soft);color:var(--go);font-weight:600}
-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-aside{grid-area:panel;background:var(--panel);border-right:1px solid var(--line);padding:16px;overflow:auto;min-height:0}
-h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
-p{color:var(--mute);margin:8px 0}
-button,select,input[type=number],input[type=text]{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-button{cursor:pointer;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:disabled{opacity:.45;cursor:default}
-button[aria-pressed=true]{border-color:var(--go);background:var(--soft)}
-:focus-visible{outline:2px solid var(--go);outline-offset:2px}
-label{display:block;margin:8px 0}
-.two label{margin:4px 0}
-input:invalid{box-shadow:none}
-label select,label input[type=number],label input[type=text]{display:block;width:100%;margin-top:4px}
-.check{display:flex;gap:8px;align-items:center}
-input[type=range]{width:100%;accent-color:var(--go)}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
-.drop{width:100%;border:1.5px dashed var(--line);padding:14px}
-.drop.over{border-color:var(--go);background:var(--soft)}
-summary{cursor:pointer;margin:10px 0}
-main{grid-area:main;background:var(--mat);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;min-height:0;min-width:0}
-#view{width:min(100%,calc((100vh - 160px)*var(--r,.707)));aspect-ratio:var(--r,.707);background:#fff;box-shadow:0 8px 28px #0004;cursor:grab}
-.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
-.bar button{background:var(--panel)}
-.bar .main{background:var(--go);border-color:var(--go);color:var(--on);font-weight:600}
-#msg{min-height:1.4em;font-size:13px;text-align:center}
-.seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button,#presets button{flex:1 1 auto;flex-direction:column;gap:2px;padding:6px;font-size:12px}
-.seg.paper{display:grid;grid-template-columns:repeat(3,1fr);max-height:190px;overflow:auto}
-.seg.paper small{color:var(--mute)}
-#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.actions{position:sticky;bottom:-16px;background:var(--panel);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0 16px;border-top:1px solid var(--line)}
-.actions .main{background:var(--go);border-color:var(--go);color:var(--on);font-weight:600}
-#menu{position:absolute;bottom:100%;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:grid;padding:4px}
-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:min(360px,92vw)}
-dialog::backdrop{background:#0008}
-td{padding:3px 8px 3px 0}
-#sheet{display:none}
-@media(max-width:1099px){#app{grid-template-columns:72px 270px minmax(0,1fr)}}
-@media(max-width:699px){
-#app{grid-template:"main" auto "panel" minmax(0,1fr) "nav" auto/minmax(0,1fr)}
-nav{flex-direction:row;border:0;border-top:1px solid var(--line);padding:4px}
-nav button{flex:1}
-aside{border:0}
-#view{width:min(100%,calc(38vh*var(--r,.707)))}
-main{padding:8px;gap:6px}
-}
-@media(max-height:500px) and (max-width:699px){#app{display:block;height:auto}nav{position:sticky;bottom:0}}
-aside{display:flex;flex-direction:column;padding:0;overflow:visible}
-.scroll{flex:1;min-height:0;overflow:auto;padding:16px}
-.actions{position:relative;bottom:auto;padding:10px 16px}
-.actions kbd{font-size:11px;opacity:.8}
-.slot{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
-.slot.active{border-color:var(--go)}
-.slothead{display:flex;justify-content:space-between;align-items:center;gap:8px}.slothead h3,.slothead label{margin:0 0 6px}
-.drop{flex-direction:column}.thumb{max-width:100%;height:auto}
-.stage{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-width:0}
-.stage #view{flex:0 1 auto;min-width:0;width:calc((100vh - 110px)*var(--r,.707));max-width:calc(100% - 124px)}
-#tools{display:flex;flex-direction:column;gap:4px;width:114px;flex:none;text-align:center}
-#tools button{justify-content:flex-start;background:var(--panel);padding:7px 9px}
-#tools button[aria-pressed=true]{background:var(--soft)}
-@media(hover:hover){[data-tip]{position:relative}
-[data-tip]:hover::after{content:attr(data-tip);position:absolute;z-index:20;white-space:nowrap;background:var(--ink);color:var(--panel);font-size:12px;font-weight:400;padding:4px 8px;border-radius:6px;pointer-events:none;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%)}
-#tools [data-tip]:hover::after{bottom:auto;top:50%;left:auto;right:calc(100% + 6px);transform:translateY(-50%)}
-nav [data-tip]:hover::after{bottom:auto;top:50%;left:calc(100% + 6px);transform:translateY(-50%)}}
-@media(max-width:1099px){#tools{width:40px}#tools span{display:none}#tools button{justify-content:center}.stage #view{max-width:calc(100% - 50px)}}
-@media(max-width:699px){.stage #view{width:calc(40vh*var(--r,.707))}#tools button{padding:4px}.actions{padding:6px 12px}}
-input[type=color]{display:block;width:100%;height:38px;margin-top:4px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
-.dd summary,.dd button{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.dd summary{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px}
-.dd div{display:grid;border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:8px}
-.dd button{border:0}
-.dd svg{width:80px;height:11px;stroke-width:2;stroke-linecap:butt}
-@media print{
-@page{margin:0}
-:root{padding:0}
-html,body{height:auto;background:#fff}
-#app{display:none}
-#sheet{display:block}
-#sheet canvas{display:block;break-after:page}
-#sheet canvas:last-child{break-after:auto}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
+  <title>ID Card Print Sheet</title>
+  <meta name="claude:search"
+    content="Prints CNIC, driving licence, vehicle and other ID-1 cards at true size, in single or multiple copies on A4 and other paper. Add images, adjust layout in a sidebar, save settings as JSON, and download PDF or PNG.">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f1;
+      --panel: #fff;
+      --mat: #cfd8d5;
+      --ink: #14201c;
+      --mute: #52615c;
+      --line: #c5cfcb;
+      --go: #0b6b4f;
+      --soft: #dcefe8;
+      --on: #fff
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #151b19;
+        --panel: #1e2624;
+        --mat: #2b3633;
+        --ink: #e8efec;
+        --mute: #a3b3ad;
+        --line: #3b4844;
+        --go: #4fc39c;
+        --soft: #1f3b32;
+        --on: #06231a
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #151b19;
+      --panel: #1e2624;
+      --mat: #2b3633;
+      --ink: #e8efec;
+      --mute: #a3b3ad;
+      --line: #3b4844;
+      --go: #4fc39c;
+      --soft: #1f3b32;
+      --on: #06231a
+    }
+
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 system-ui, sans-serif
+    }
+
+    #app {
+      display: grid;
+      grid-template: "nav panel main" 100%/104px 460px minmax(0, 1fr);
+      height: 100%
+    }
+
+    nav {
+      grid-area: nav;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px
+    }
+
+    .navfoot {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line)
+    }
+
+    nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      border: 0;
+      padding: 9px 2px;
+      font-size: 12px
+    }
+
+    nav button[aria-selected=true] {
+      background: var(--soft);
+      color: var(--go);
+      font-weight: 600
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none
+    }
+
+    aside {
+      grid-area: panel;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 16px;
+      overflow: auto;
+      min-height: 0
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 10px
+    }
+
+    h3 {
+      font-size: 14px;
+      margin: 14px 0 6px
+    }
+
+    p {
+      color: var(--mute);
+      margin: 8px 0
+    }
+
+    button,
+    select,
+    input[type=number],
+    input[type=text] {
+      font: inherit;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: default
+    }
+
+    button[aria-pressed=true] {
+      border-color: var(--go);
+      background: var(--soft)
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--go);
+      outline-offset: 2px
+    }
+
+    label {
+      display: block;
+      margin: 8px 0
+    }
+
+    .two label {
+      margin: 4px 0
+    }
+
+    input:invalid {
+      box-shadow: none
+    }
+
+    label select,
+    label input[type=number],
+    label input[type=text] {
+      display: block;
+      width: 100%;
+      margin-top: 4px
+    }
+
+    .check {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--go)
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 8px
+    }
+
+    .wide {
+      grid-column: 1/-1
+    }
+
+    .drop {
+      width: 100%;
+      border: 1.5px dashed var(--line);
+      padding: 14px
+    }
+
+    .drop.over {
+      border-color: var(--go);
+      background: var(--soft)
+    }
+
+    summary {
+      cursor: pointer;
+      margin: 10px 0
+    }
+
+    main {
+      grid-area: main;
+      background: var(--mat);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 76px 12px 12px;
+      min-height: 0;
+      min-width: 0
+    }
+
+    #view {
+      width: min(100%, calc((100vh - 160px)*var(--r, .707)));
+      aspect-ratio: var(--r, .707);
+      background: #fff;
+      box-shadow: 0 8px 28px #0004;
+      cursor: grab
+    }
+
+    .sheetcol {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%
+    }
+
+    .sheetwrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center
+    }
+
+    .bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: 0 2px 10px #0002
+    }
+
+    .bar button {
+      background: var(--panel)
+    }
+
+    #badge {
+      padding: 0 8px;
+      white-space: nowrap
+    }
+
+    .bar .main {
+      background: var(--go);
+      border-color: var(--go);
+      color: var(--on);
+      font-weight: 600
+    }
+
+    #msg {
+      min-height: 1.4em;
+      font-size: 13px;
+      text-align: center
+    }
+
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px
+    }
+
+    .seg button,
+    #presets button {
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px;
+      font-size: 12px
+    }
+
+    .seg.paper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-height: 190px;
+      overflow: auto
+    }
+
+    .seg.paper small {
+      color: var(--mute)
+    }
+
+    #presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px
+    }
+
+    .actions {
+      position: relative;
+      container-type: inline-size;
+      background: var(--panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--line)
+    }
+
+    .exportwrap,
+    .actions>.main {
+      flex: 1 1 calc(50% - 4px);
+      min-width: min(100%, 108px);
+      max-width: 100%
+    }
+
+    .exportwrap {
+      position: relative;
+      display: flex;
+      min-width: 0
+    }
+
+    .actions>.exportwrap>button,
+    .actions>button {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 600;
+      justify-content: center;
+      padding: 6px 8px;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease
+    }
+
+    #export,
+    #print {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 8px 12px
+    }
+
+    #export span,
+    #print span {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left
+    }
+
+    #export svg,
+    #print svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .exportwrap,
+    .actions>.main {
+      min-width: min(100%, 188px)
+    }
+
+    @container (max-width:220px) {
+
+      .exportwrap,
+      .actions>.main {
+        flex-basis: 100%
+      }
+    }
+
+    .actions>.exportwrap>button:hover,
+    .actions>button:hover {
+      transform: translateY(-1px)
+    }
+
+    .actions>.exportwrap>button:active,
+    .actions>button:active {
+      transform: translateY(0) scale(.98)
+    }
+
+    #export[aria-expanded=true] {
+      border-color: var(--go);
+      background: var(--soft)
+    }
+
+    #export .chev {
+      width: 16px;
+      height: 16px;
+      transition: transform .18s ease
+    }
+
+    #export[aria-expanded=true] .chev {
+      transform: rotate(180deg)
+    }
+
+    .actions .main {
+      background: var(--go);
+      border-color: var(--go);
+      color: var(--on);
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--go) 32%, transparent)
+    }
+
+    kbd {
+      font: 600 11px/1.2 ui-monospace, monospace;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 6px;
+      background: var(--bg);
+      color: var(--ink)
+    }
+
+    body.hide-keys kbd {
+      display: none
+    }
+
+    #help kbd {
+      display: inline
+    }
+
+    button.primary {
+      background: var(--go);
+      border-color: var(--go);
+      color: var(--on)
+    }
+
+    button.danger {
+      background: #b42318;
+      border-color: #b42318;
+      color: #fff
+    }
+
+    label.switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px
+    }
+
+    label.switch input {
+      order: 2;
+      appearance: none;
+      width: 44px;
+      height: 26px;
+      margin: 0;
+      border-radius: 999px;
+      background: var(--line);
+      position: relative;
+      cursor: pointer;
+      flex: none
+    }
+
+    label.switch input::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform .16s ease
+    }
+
+    label.switch input:checked {
+      background: var(--go)
+    }
+
+    label.switch input:checked::after {
+      transform: translateX(18px)
+    }
+
+    .borders {
+      display: grid;
+      gap: 4px;
+      margin: 0 0 10px
+    }
+
+    .borders button {
+      justify-content: flex-start;
+      width: 100%;
+      text-align: left
+    }
+
+    .borders svg {
+      width: 72px;
+      height: 12px;
+      stroke-width: 2
+    }
+
+    #menu {
+      position: absolute;
+      left: 0;
+      width: 100cqi;
+      bottom: calc(100% + 8px);
+      display: grid;
+      gap: 4px;
+      padding: 6px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px #0002;
+      transform-origin: bottom left
+    }
+
+    #menu:not([hidden]) {
+      animation: menuin .18s ease
+    }
+
+    @keyframes menuin {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    #menu button {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px;
+      background: transparent
+    }
+
+    #menu button:hover {
+      background: var(--soft)
+    }
+
+    #menu b {
+      display: block;
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    #menu small {
+      display: block;
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 400
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      .actions>.exportwrap>button,
+      .actions>button,
+      #export .chev {
+        transition: none
+      }
+
+      #menu:not([hidden]) {
+        animation: none
+      }
+    }
+
+    dialog {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      width: fit-content;
+      min-width: min(300px, 92vw);
+      max-width: min(420px, 92vw);
+      padding: 20px
+    }
+
+    dialog::backdrop {
+      background: #0008
+    }
+
+    dialog h2 {
+      margin: 0 0 8px;
+      font-size: 18px
+    }
+
+    dialog p {
+      margin: 0 0 16px
+    }
+
+    dialog form {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 16px 0 0
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      label.switch input::after {
+        transition: none
+      }
+    }
+
+    td {
+      padding: 3px 8px 3px 0
+    }
+
+    #sheet {
+      display: none
+    }
+
+    @media(max-width:1099px) {
+      #app {
+        grid-template-columns: 96px 400px minmax(0, 1fr)
+      }
+    }
+
+    @media(max-width:699px) {
+      #app {
+        grid-template: "main" auto "panel" minmax(0, 1fr) "nav" auto/minmax(0, 1fr)
+      }
+
+      nav {
+        flex-direction: row;
+        border: 0;
+        border-top: 1px solid var(--line);
+        padding: 4px
+      }
+
+      .navfoot {
+        margin-top: 0;
+        flex-direction: row;
+        border-top: 0;
+        border-left: 1px solid var(--line);
+        padding: 0 0 0 4px
+      }
+
+      nav button {
+        flex: 1
+      }
+
+      aside {
+        border: 0
+      }
+
+      #view {
+        width: min(100%, calc(38vh*var(--r, .707)))
+      }
+
+      main {
+        padding: 8px;
+        gap: 6px
+      }
+    }
+
+    @media(max-height:500px) and (max-width:699px) {
+      #app {
+        display: block;
+        height: auto
+      }
+
+      nav {
+        position: sticky;
+        bottom: 0
+      }
+    }
+
+    aside {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: visible
+    }
+
+    .scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px
+    }
+
+    .actions {
+      position: relative
+    }
+
+    .slot {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px
+    }
+
+    .slot.active {
+      border-color: var(--go)
+    }
+
+    .slothead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px
+    }
+
+    .slothead h3,
+    .slothead label {
+      margin: 0 0 6px
+    }
+
+    .drop {
+      flex-direction: column
+    }
+
+    .thumb {
+      max-width: 100%;
+      height: auto
+    }
+
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0
+    }
+
+    .stage #view {
+      flex: 0 1 auto;
+      min-width: 0;
+      width: calc((100vh - 110px)*var(--r, .707));
+      max-width: 100%
+    }
+
+    #tools {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: auto;
+      align-items: center
+    }
+
+    #selname {
+      font-size: 12px;
+      font-weight: 600
+    }
+
+    #tools button {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--panel);
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease
+    }
+
+    #tools button span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0
+    }
+
+    #tools button svg {
+      width: 20px;
+      height: 20px
+    }
+
+    #tools button:hover {
+      transform: translateX(-4px)
+    }
+
+    #tools button:active {
+      transform: translateX(-2px) scale(.94)
+    }
+
+    #tools button[aria-pressed=true] {
+      background: var(--soft)
+    }
+
+    #tools[data-style="outline"] button {
+      background: transparent
+    }
+
+    #tools[data-style="outline"] button[aria-pressed=true] {
+      background: var(--soft)
+    }
+
+    #tools[data-style="solid"] button {
+      background: var(--go);
+      border-color: var(--go);
+      color: var(--on)
+    }
+
+    #tools[data-style="solid"] button[aria-pressed=true] {
+      background: var(--ink);
+      border-color: var(--ink)
+    }
+
+    #tools [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      z-index: 20;
+      white-space: nowrap;
+      background: var(--ink);
+      color: var(--panel);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+      top: 50%;
+      right: calc(100% + 8px);
+      bottom: auto;
+      left: auto;
+      opacity: 0;
+      transform: translateY(-50%) translateX(6px);
+      transition: opacity .18s ease, transform .18s ease
+    }
+
+    #tools [data-tip]:hover::after,
+    #tools [data-tip]:focus-visible::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0)
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      #tools button,
+      #tools [data-tip]::after {
+        transition: none
+      }
+    }
+
+    @media(hover:hover) {
+      [data-tip] {
+        position: relative
+      }
+
+      [data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        z-index: 20;
+        white-space: nowrap;
+        background: var(--ink);
+        color: var(--panel);
+        font-size: 12px;
+        font-weight: 400;
+        padding: 4px 8px;
+        border-radius: 6px;
+        pointer-events: none;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%)
+      }
+
+      #tools [data-tip]:hover::after {
+        bottom: auto;
+        top: 50%;
+        left: auto;
+        right: calc(100% + 6px);
+        transform: translateY(-50%)
+      }
+
+      nav [data-tip]:hover::after {
+        bottom: auto;
+        top: 50%;
+        left: calc(100% + 6px);
+        transform: translateY(-50%)
+      }
+    }
+
+    @media(max-width:1099px) {
+      .stage #view {
+        max-width: 100%
+      }
+    }
+
+    @media(max-width:699px) {
+      main {
+        padding: 8px 64px 8px 8px
+      }
+
+      .stage #view {
+        width: calc(40vh*var(--r, .707))
+      }
+
+      #tools {
+        right: 8px
+      }
+
+      #tools button {
+        width: 40px;
+        height: 40px
+      }
+
+      .actions {
+        padding: 6px 12px
+      }
+    }
+
+    input[type=color] {
+      display: block;
+      width: 100%;
+      height: 44px;
+      margin: 4px 0 0;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none
+    }
+
+    input[type=color]::-webkit-color-swatch-wrapper {
+      padding: 0
+    }
+
+    input[type=color]::-webkit-color-swatch {
+      border: 0;
+      border-radius: 6px
+    }
+
+    .dd summary,
+    .dd button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .dd summary {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 0 0 8px
+    }
+
+    .dd div {
+      display: grid;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 8px
+    }
+
+    .dd button {
+      border: 0
+    }
+
+    .dd svg {
+      width: 80px;
+      height: 11px;
+      stroke-width: 2;
+      stroke-linecap: butt
+    }
+
+    @media print {
+      @page {
+        margin: 0
+      }
+
+      :root {
+        padding: 0
+      }
+
+      html,
+      body {
+        height: auto;
+        background: #fff
+      }
+
+      #app {
+        display: none
+      }
+
+      #sheet {
+        display: block
+      }
+
+      #sheet canvas {
+        display: block;
+        break-after: page
+      }
+
+      #sheet canvas:last-child {
+        break-after: auto
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="app">
-<nav role="tablist" aria-label="Sections"><button role="tab" data-tab="images" data-tip="Alt + 1" aria-selected="true"><svg viewBox="0 0 24 24" data-i="images"></svg>Images</button><button role="tab" data-tab="layout" data-tip="Alt + 2" aria-selected="false"><svg viewBox="0 0 24 24" data-i="layout"></svg>Setup</button><button role="tab" data-tab="style" data-tip="Alt + 3" aria-selected="false"><svg viewBox="0 0 24 24" data-i="style"></svg>Style</button><button role="tab" data-tab="saved" data-tip="Alt + 4" aria-selected="false"><svg viewBox="0 0 24 24" data-i="saved"></svg>Settings</button></nav>
-<aside>
-<div class="scroll">
-<section data-panel="images"><h2>Images</h2><label>Card type<select id="type"><option value="CNIC">CNIC</option><option value="Driving Licence">Driving Licence</option><option value="Vehicle Card">Vehicle Card</option><option value="Student Card">Student Card</option><option value="Employee Card">Employee Card</option><option value="">Other (type a name)</option></select></label><label id="customwrap">Card name<input type="text" id="custom" maxlength="30"></label><h3>Copies and layout</h3><div class="row"><button data-n="1">1</button><button data-n="4">4</button><button data-n="8">8</button><button id="fill">Fill page</button></div><p id="fits"></p><div class="two"><label>Copies<input type="number" id="copies" value="1" min="1" max="100" step="1"></label><label>Front and back<select id="mode"><option value="same">Same page</option><option value="duplex">Separate pages</option></select></label><div id="duplexopts" style="grid-column:1/-1"><label>Flip the sheet on<select id="flip"><option value="long">Long edge</option><option value="short">Short edge</option></select></label><p>Back pages are mirrored. Print double-sided at 100% with the same flip edge.</p><div class="two"><label>Back shift right<input type="number" id="bx" value="0" min="-20" max="20" step="any" data-len></label><label>Back shift down<input type="number" id="by" value="0" min="-20" max="20" step="any" data-len></label></div></div><label>Columns<select id="cols"><option value="0">Auto</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>Spacing<input type="number" id="gap" value="16" min="0" max="50" step="any" data-len></label><label>Horizontal<select id="halign"><option value="0">Left</option><option value="0.5" selected>Center</option><option value="1">Right</option></select></label><label>Vertical<select id="valign"><option value="0">Top</option><option value="0.5" selected>Center</option><option value="1">Bottom</option></select></label></div><h3>Card images</h3><div id="cards"></div><div class="row"><button id="swap">Swap sides</button><button id="newjob">New customer</button></div><p>Tip: copy a photo, then press Ctrl + V.</p></section>
-<section data-panel="layout" hidden><h2>Setup</h2><h3>Border and colors</h3><label>Border style<select id="bstyle"><option value="none">No border</option><option value="solid" selected>Solid</option><option value="dashed">Dashed</option><option value="long">Long dash</option><option value="dotted">Dotted</option><option value="dashdot">Dash and dot</option><option value="double">Double</option><option value="corners">Corners only</option></select></label><div class="two"><label>Thickness<select id="bwidth"><option value="0.25">0.25 pt</option><option value="0.5" selected>0.5 pt</option><option value="1">1 pt</option><option value="1.5">1.5 pt</option><option value="2">2 pt</option><option value="3">3 pt</option></select></label><label>Corners<select id="radius"><option value="0">Square</option><option value="2" selected>Rounded</option><option value="3.18">Card round</option></select></label><label>Border color<input type="color" id="bcolor" value="#000000"></label><label>Page color<input type="color" id="pcolor" value="#ffffff"></label></div><h3>Card size</h3><div class="two"><label>Width<input type="number" id="kw" value="85.6" min="20" max="400" step="any" data-len></label><label>Height<input type="number" id="kh" value="54" min="20" max="400" step="any" data-len></label></div><div class="row"><button id="std">Standard ID card size</button></div><h3>Paper</h3><div class="two"><label>Size<select id="paper"><option value="A4|210|297">A4</option><option value="Letter|215.9|279.4">Letter</option><option value="Legal|215.9|355.6">Legal</option><option value="A3|297|420">A3</option><option value="A5|148|210">A5</option><option value="B4|257|364">B4</option><option value="B5|182|257">B5</option><option value="Tabloid|279.4|431.8">Tabloid</option><option value="Executive|184.1|266.7">Executive</option><option value="Statement|139.7|215.9">Statement</option><option value="SuperB|330.2|482.5">SuperB</option><option value="4x6|101.6|152.4">4x6</option><option value="Custom">Custom</option></select></label><label>Orientation<select id="orient"><option value="p">Portrait</option><option value="l">Landscape</option></select></label></div><div class="two" id="customsize"><label>Paper width<input type="number" id="cw" value="210" min="50" max="450" step="any" data-len></label><label>Paper height<input type="number" id="ch" value="297" min="50" max="450" step="any" data-len></label></div><h3>Margins</h3><div id="presets"></div><label>All sides<input type="number" id="all" value="" min="0" max="80" step="any" data-len></label><div class="two"><label>Top<input type="number" id="mt" value="6" min="0" max="80" step="any" data-len></label><label>Bottom<input type="number" id="mb" value="6" min="0" max="80" step="any" data-len></label><label>Left<input type="number" id="ml" value="6" min="0" max="80" step="any" data-len></label><label>Right<input type="number" id="mr" value="6" min="0" max="80" step="any" data-len></label></div></section>
-<section data-panel="style" hidden><h2>Style</h2><label class="check"><input type="checkbox" id="bw" > Black and white, higher contrast</label><label class="check"><input type="checkbox" id="labels" > Labels above cards</label><label class="check"><input type="checkbox" id="cut"> Cut marks</label><label class="check"><input type="checkbox" id="rule"> 50 mm size check line</label><label>Watermark on images<input type="text" id="wm" maxlength="30" placeholder="Copy for verification only"></label></section>
-<section data-panel="saved" hidden><h2>Settings</h2><label>Units<select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select></label><p>Save your setup as a JSON file and load it later. Card images are never included.</p>
-<div class="row"><button id="exp"><svg viewBox="0 0 24 24" data-i="down"></svg>Export settings</button><button id="copy">Copy JSON</button><button id="imp"><svg viewBox="0 0 24 24" data-i="up"></svg>Import settings</button><button id="defaults">Restore defaults</button><button id="keys">Keyboard shortcuts</button></div>
-<textarea id="json" rows="8" readonly hidden aria-label="Settings JSON" style="width:100%"></textarea><input type="file" id="impfile" accept=".json,application/json" hidden></section>
-</div>
-<div class="actions"><button id="export" aria-haspopup="menu" aria-expanded="false" data-tip="Export PDF: Ctrl + S, image: Ctrl + Shift + E">Export ▾ <kbd>Ctrl+S</kbd></button><button class="main" id="print" data-tip="Print: Ctrl + P">Print <kbd>Ctrl+P</kbd></button><div id="menu" hidden><button id="pdf">PDF document</button><button id="png">PNG image (this page)</button></div></div>
-</aside>
-<main>
-<div class="stage"><canvas id="view" aria-label="Sheet preview. Drag a card image to move it."></canvas><div id="tools" role="toolbar" aria-label="Format the selected image"><b id="selname"></b><button data-a="cover" data-tip="Fill (F)" aria-label="Fill"><svg viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/></svg><span>Fill</span></button><button data-a="contain" data-tip="Fit (G)" aria-label="Fit"><svg viewBox="0 0 24 24"><path d="M4 8h4V4M20 8h-4V4M4 16h4v4M20 16h-4v4"/></svg><span>Fit</span></button><button data-a="zin" data-tip="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Zoom in</span></button><button data-a="zout" data-tip="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span>Zoom out</span></button><button data-a="rot" data-tip="Rotate (R)" aria-label="Rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-3-6M17 2v4h-4"/></svg><span>Rotate</span></button><button data-a="reset" data-tip="Reset (0)" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 103-6M7 2v4h4"/></svg><span>Reset</span></button><button data-a="clear" data-tip="Remove (Del)" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Remove</span></button></div></div>
-<div class="bar"><button id="prev" aria-label="Previous page">‹</button><span id="badge"></span><button id="next" aria-label="Next page">›</button></div>
-<div id="msg" role="status"></div>
-</main>
-</div>
-<dialog id="help"><h2>Keyboard shortcuts</h2><p>On a Mac, use ⌘ for Ctrl and Option for Alt.</p><table><tr><td><kbd>Ctrl + P</kbd></td><td>Print</td></tr><tr><td><kbd>Ctrl + S</kbd></td><td>Export PDF</td></tr><tr><td><kbd>Ctrl + Shift + E</kbd></td><td>Export image</td></tr><tr><td><kbd>Ctrl + V</kbd></td><td>Paste card image</td></tr><tr><td><kbd>Ctrl + O</kbd></td><td>Choose front image</td></tr><tr><td><kbd>Ctrl + Shift + O</kbd></td><td>Choose back image</td></tr><tr><td><kbd>Alt + X</kbd></td><td>Swap front and back</td></tr><tr><td><kbd>Alt + N</kbd></td><td>New customer</td></tr><tr><td><kbd>Alt + 1 to 4</kbd></td><td>Switch tab</td></tr><tr><td><kbd>← →</kbd></td><td>Change page</td></tr><tr><td><kbd>?</kbd></td><td>Show shortcuts</td></tr><tr><td><kbd>F / G</kbd></td><td>Fill or fit selected image</td></tr><tr><td><kbd>+ / -</kbd></td><td>Zoom</td></tr><tr><td><kbd>R / 0 / Del</kbd></td><td>Rotate, reset, remove</td></tr></table><form method="dialog"><button>Close</button></form></dialog>
-<div id="sheet"></div>
-<style id="pagecss"></style>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@4.0.0/dist/jspdf.umd.min.js"></script>
-<script>
-const DPI=300,UNIT={mm:1,cm:10,in:25.4};
-let CW=85.6,CH=54,unit='mm';
-const fmt=mm=>+(mm/UNIT[unit]).toFixed(unit==='mm'?1:2);
-let plan,page=0,downloads=null;
-const $=id=>document.getElementById(id),view=$('view');
-const say=t=>$('msg').textContent=t;
-const icons={images:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',layout:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',paper:'M6 3h8l4 4v14H6zM14 3v4h4',style:'M12 3a9 9 0 100 18zM12 3a9 9 0 010 18',saved:'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 104 0 2 2 0 10-4 0M6 17a2 2 0 104 0 2 2 0 10-4 0',down:'M12 4v11M7 11l5 5 5-5M5 20h14',up:'M12 16V5M7 9l5-5 5 5M5 20h14',print:'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z'};
-document.querySelectorAll('[data-i]').forEach(s=>s.innerHTML=`<path d="${icons[s.dataset.i]}"/>`);
-const cards=['Front','Back'].map(side=>({side,name:side,img:null,gray:null,zoom:1,px:0,py:0,rot:0,fit:'cover'}));
-let sel=cards[0];
-cards.forEach(c=>{
-  c.on=true;
-  const s=document.createElement('div');s.className='slot';
-  s.innerHTML=`<div class="slothead"><h3></h3><label class="check"><input type="checkbox" checked> Include</label></div>
+  <div id="app">
+    <nav role="tablist" aria-label="Sections"><button role="tab" data-tab="images" data-tip="Alt + 1"
+        aria-selected="true"><svg viewBox="0 0 24 24" data-i="images"></svg>Images</button><button role="tab"
+        data-tab="card" data-tip="Alt + 2" aria-selected="false"><svg viewBox="0 0 24 24" data-i="layout"></svg>Card
+        layout</button><button role="tab" data-tab="page" data-tip="Alt + 3" aria-selected="false"><svg
+          viewBox="0 0 24 24" data-i="paper"></svg>Page layout</button><button role="tab" data-tab="style"
+        data-tip="Alt + 4" aria-selected="false"><svg viewBox="0 0 24 24" data-i="style"></svg>Style</button><button
+        role="tab" data-tab="saved" data-tip="Alt + 5" aria-selected="false"><svg viewBox="0 0 24 24"
+          data-i="saved"></svg>Settings</button>
+      <div class="navfoot"><button id="keys" type="button" data-tip="?"><svg viewBox="0 0 24 24"
+            data-i="keys"></svg>Shortcuts</button><button id="newjob" type="button" data-tip="Alt + N"><svg
+            viewBox="0 0 24 24" data-i="user"></svg>New</button></div>
+    </nav>
+    <aside>
+      <div class="scroll">
+        <section data-panel="images">
+          <h2>Images</h2><label>Card type<select id="type">
+              <option value="CNIC">CNIC</option>
+              <option value="Driving Licence">Driving Licence</option>
+              <option value="Vehicle Card">Vehicle Card</option>
+              <option value="Student Card">Student Card</option>
+              <option value="Employee Card">Employee Card</option>
+              <option value="">Other (type a name)</option>
+            </select></label><label id="customwrap">Card name<input type="text" id="custom" maxlength="30"></label>
+          <h3>Copies and layout</h3>
+          <div class="row"><button data-n="1">1</button><button data-n="4">4</button><button
+              data-n="8">8</button><button id="fill">Fill page</button></div>
+          <p id="fits"></p>
+          <div class="two"><label>Copies<input type="number" id="copies" value="1" min="1" max="100"
+                step="1"></label><label>Front and back<select id="mode">
+                <option value="same">Same page</option>
+                <option value="duplex">Separate pages</option>
+              </select></label>
+            <div id="duplexopts" style="grid-column:1/-1"><label>Flip the sheet on<select id="flip">
+                  <option value="long">Long edge</option>
+                  <option value="short">Short edge</option>
+                </select></label>
+              <p>Back pages are mirrored. Print double-sided at 100% with the same flip edge.</p>
+              <div class="two"><label>Back shift right<input type="number" id="bx" value="0" min="-20" max="20"
+                    step="any" data-len></label><label>Back shift down<input type="number" id="by" value="0" min="-20"
+                    max="20" step="any" data-len></label></div>
+            </div><label>Columns<select id="cols">
+                <option value="0">Auto</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select></label><label>Spacing<input type="number" id="gap" value="16" min="0" max="50" step="any"
+                data-len></label><label>Horizontal<select id="halign">
+                <option value="0">Left</option>
+                <option value="0.5" selected>Center</option>
+                <option value="1">Right</option>
+              </select></label><label>Vertical<select id="valign">
+                <option value="0">Top</option>
+                <option value="0.5" selected>Center</option>
+                <option value="1">Bottom</option>
+              </select></label>
+          </div>
+          <h3>Card images</h3>
+          <div id="cards"></div>
+          <p>Tip: copy a photo, then press Ctrl + V.</p>
+        </section>
+        <section data-panel="card" hidden>
+          <h2>Card layout</h2>
+          <h3>Card border</h3><label>Border style<select id="bstyle">
+              <option value="none">No border</option>
+              <option value="solid" selected>Solid</option>
+              <option value="dashed">Dashed</option>
+              <option value="long">Long dash</option>
+              <option value="dotted">Dotted</option>
+              <option value="dashdot">Dash and dot</option>
+              <option value="double">Double</option>
+              <option value="corners">Corners only</option>
+            </select></label>
+          <div class="two" id="borderopts"><label>Thickness<select id="bwidth">
+                <option value="0.25">0.25 pt</option>
+                <option value="0.5" selected>0.5 pt</option>
+                <option value="1">1 pt</option>
+                <option value="1.5">1.5 pt</option>
+                <option value="2">2 pt</option>
+                <option value="3">3 pt</option>
+              </select></label><label>Corners<select id="radius">
+                <option value="0">Square</option>
+                <option value="2" selected>Rounded</option>
+                <option value="3.18">Card round</option>
+              </select></label><label class="wide">Border color<input type="color" id="bcolor" value="#000000"></label>
+          </div>
+          <h3>Card size</h3>
+          <div class="two"><label>Width<input type="number" id="kw" value="85.6" min="20" max="400" step="any"
+                data-len></label><label>Height<input type="number" id="kh" value="54" min="20" max="400" step="any"
+                data-len></label></div>
+          <div class="row"><button id="std">Standard ID card size</button></div>
+        </section>
+        <section data-panel="page" hidden>
+          <h2>Page layout</h2>
+          <h3>Page</h3><label>Page color<input type="color" id="pcolor" value="#ffffff"></label>
+          <h3>Paper</h3>
+          <div class="two"><label class="wide">Size<select id="paper">
+                <option value="A4|210|297">A4</option>
+                <option value="Letter|215.9|279.4">Letter</option>
+                <option value="Legal|215.9|355.6">Legal</option>
+                <option value="A3|297|420">A3</option>
+                <option value="A5|148|210">A5</option>
+                <option value="B4|257|364">B4</option>
+                <option value="B5|182|257">B5</option>
+                <option value="Tabloid|279.4|431.8">Tabloid</option>
+                <option value="Executive|184.1|266.7">Executive</option>
+                <option value="Statement|139.7|215.9">Statement</option>
+                <option value="SuperB|330.2|482.5">SuperB</option>
+                <option value="4x6|101.6|152.4">4x6</option>
+                <option value="Custom">Custom</option>
+              </select></label><label>Orientation<select id="orient">
+                <option value="p">Portrait</option>
+                <option value="l">Landscape</option>
+              </select></label></div>
+          <div class="two" id="customsize"><label>Paper width<input type="number" id="cw" value="210" min="50" max="450"
+                step="any" data-len></label><label>Paper height<input type="number" id="ch" value="297" min="50"
+                max="450" step="any" data-len></label></div>
+          <h3>Margins</h3>
+          <div id="presets"></div>
+          <div id="margincustom" hidden><label>All sides<input type="number" id="all" value="" min="0" max="80"
+                step="any" data-len></label>
+            <div class="two"><label>Top<input type="number" id="mt" value="6" min="0" max="80" step="any"
+                  data-len></label><label>Bottom<input type="number" id="mb" value="6" min="0" max="80" step="any"
+                  data-len></label><label>Left<input type="number" id="ml" value="6" min="0" max="80" step="any"
+                  data-len></label><label>Right<input type="number" id="mr" value="6" min="0" max="80" step="any"
+                  data-len></label></div>
+          </div>
+        </section>
+        <section data-panel="style" hidden>
+          <h2>Style</h2>
+          <h3>Tool buttons</h3><label>Button style<select id="toolstyle">
+              <option value="soft" selected>Soft</option>
+              <option value="outline">Outline</option>
+              <option value="solid">Solid</option>
+            </select></label><label class="switch"><input type="checkbox" id="bw"> Black and white, higher
+            contrast</label><label class="switch"><input type="checkbox" id="labels"> Labels above cards</label><label
+            class="switch"><input type="checkbox" id="cut"> Cut marks</label><label class="switch"><input
+              type="checkbox" id="rule"> 50 mm size check line</label><label>Watermark on images<input type="text"
+              id="wm" maxlength="30" placeholder="Copy for verification only"></label>
+        </section>
+        <section data-panel="saved" hidden>
+          <h2>Settings</h2><label>Units<select id="unit">
+              <option value="mm">mm</option>
+              <option value="cm">cm</option>
+              <option value="in">in</option>
+            </select></label>
+          <p>Save your setup as a JSON file and load it later. Card images are never included.</p>
+          <div class="row"><button id="exp"><svg viewBox="0 0 24 24" data-i="down"></svg>Export settings</button><button
+              id="copy">Copy JSON</button><button id="imp"><svg viewBox="0 0 24 24" data-i="up"></svg>Import
+              settings</button><button id="defaults">Restore defaults</button></div>
+          <textarea id="json" rows="8" readonly hidden aria-label="Settings JSON" style="width:100%"></textarea><input
+            type="file" id="impfile" accept=".json,application/json" hidden>
+        </section>
+      </div>
+      <div class="actions">
+        <div class="exportwrap"><button id="export" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"
+              data-i="down"></svg><span>Export</span><kbd>Ctrl+S</kbd><svg class="chev" viewBox="0 0 24 24"
+              data-i="chev"></svg></button>
+          <div id="menu" hidden role="menu"><button id="pdf" role="menuitem"><svg viewBox="0 0 24 24"
+                data-i="pdf"></svg><span><b>PDF document</b><small>All pages, ready to
+                  print</small></span><kbd>Ctrl+S</kbd></button><button id="png" role="menuitem"><svg
+                viewBox="0 0 24 24" data-i="png"></svg><span><b>PNG image</b><small>This page at 300
+                  DPI</small></span><kbd>Ctrl+Shift+E</kbd></button></div>
+        </div><button class="main" id="print"><svg viewBox="0 0 24 24"
+            data-i="print"></svg><span>Print</span><kbd>Ctrl+P</kbd></button>
+      </div>
+    </aside>
+    <main>
+      <div class="stage">
+        <div class="sheetcol">
+          <div class="sheetwrap"><canvas id="view" aria-label="Sheet preview. Drag a card image to move it."></canvas>
+          </div>
+          <div class="bar"><button id="prev" aria-label="Previous page">‹</button><span id="badge"></span><button
+              id="next" aria-label="Next page">›</button></div>
+        </div>
+        <div id="tools" role="toolbar" aria-label="Format the selected image"><b id="selname"></b><button data-a="cover"
+            data-tip="Fill (F)" aria-label="Fill"><svg viewBox="0 0 24 24">
+              <path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" />
+            </svg><span>Fill</span></button><button data-a="contain" data-tip="Fit (G)" aria-label="Fit"><svg
+              viewBox="0 0 24 24">
+              <path d="M4 8h4V4M20 8h-4V4M4 16h4v4M20 16h-4v4" />
+            </svg><span>Fit</span></button><button data-a="zin" data-tip="Zoom in (+)" aria-label="Zoom in"><svg
+              viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14" />
+            </svg><span>Zoom in</span></button><button data-a="zout" data-tip="Zoom out (-)" aria-label="Zoom out"><svg
+              viewBox="0 0 24 24">
+              <path d="M5 12h14" />
+            </svg><span>Zoom out</span></button><button data-a="rot" data-tip="Rotate (R)" aria-label="Rotate"><svg
+              viewBox="0 0 24 24">
+              <path d="M20 12a8 8 0 11-3-6M17 2v4h-4" />
+            </svg><span>Rotate</span></button><button id="swap" data-a="swap" data-tip="Swap sides (Alt + X)"
+            aria-label="Swap sides"><svg viewBox="0 0 24 24">
+              <path d="M7 7h11M15 4l3 3-3 3M17 17H6M9 14l-3 3 3 3" />
+            </svg><span>Swap</span></button><button data-a="reset" data-tip="Reset (0)" aria-label="Reset"><svg
+              viewBox="0 0 24 24">
+              <path d="M4 12a8 8 0 103-6M7 2v4h4" />
+            </svg><span>Reset</span></button><button data-a="clear" data-tip="Remove (Del)" aria-label="Remove"><svg
+              viewBox="0 0 24 24">
+              <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+            </svg><span>Remove</span></button></div>
+      </div>
+      <div id="msg" role="status"></div>
+    </main>
+  </div>
+  <dialog id="help">
+    <h2>Keyboard shortcuts</h2><label class="switch"><input type="checkbox" id="showkeys" checked> Show shortcut
+      badges</label>
+    <p>On a Mac, use ⌘ for Ctrl and Option for Alt.</p>
+    <table>
+      <tr>
+        <td><kbd>Ctrl + P</kbd></td>
+        <td>Print</td>
+      </tr>
+      <tr>
+        <td><kbd>Ctrl + S</kbd></td>
+        <td>Export PDF</td>
+      </tr>
+      <tr>
+        <td><kbd>Ctrl + Shift + E</kbd></td>
+        <td>Export image</td>
+      </tr>
+      <tr>
+        <td><kbd>Ctrl + V</kbd></td>
+        <td>Paste card image</td>
+      </tr>
+      <tr>
+        <td><kbd>Ctrl + O</kbd></td>
+        <td>Choose front image</td>
+      </tr>
+      <tr>
+        <td><kbd>Ctrl + Shift + O</kbd></td>
+        <td>Choose back image</td>
+      </tr>
+      <tr>
+        <td><kbd>Alt + X</kbd></td>
+        <td>Swap front and back</td>
+      </tr>
+      <tr>
+        <td><kbd>Alt + N</kbd></td>
+        <td>New customer</td>
+      </tr>
+      <tr>
+        <td><kbd>Alt + 1 to 5</kbd></td>
+        <td>Switch tab</td>
+      </tr>
+      <tr>
+        <td><kbd>← →</kbd></td>
+        <td>Change page</td>
+      </tr>
+      <tr>
+        <td><kbd>?</kbd></td>
+        <td>Show shortcuts</td>
+      </tr>
+      <tr>
+        <td><kbd>F / G</kbd></td>
+        <td>Fill or fit selected image</td>
+      </tr>
+      <tr>
+        <td><kbd>+ / -</kbd></td>
+        <td>Zoom</td>
+      </tr>
+      <tr>
+        <td><kbd>R / 0 / Del</kbd></td>
+        <td>Rotate, reset, remove</td>
+      </tr>
+    </table>
+    <form method="dialog"><button class="primary" value="close">Close</button></form>
+  </dialog>
+  <dialog id="confirm">
+    <h2>Remove this image?</h2>
+    <p id="confirm-text"></p>
+    <form method="dialog"><button value="cancel">Cancel</button><button value="ok" id="confirm-ok"
+        class="danger">Remove</button></form>
+  </dialog>
+  <div id="sheet"></div>
+  <style id="pagecss"></style>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.0.0/dist/jspdf.umd.min.js"></script>
+  <script>
+    const DPI = 300, UNIT = { mm: 1, cm: 10, in: 25.4 };
+    let CW = 85.6, CH = 54, unit = 'mm';
+    const fmt = mm => +(mm / UNIT[unit]).toFixed(unit === 'mm' ? 1 : 2);
+    let plan, page = 0, downloads = null;
+    const $ = id => document.getElementById(id), view = $('view');
+    const say = t => $('msg').textContent = t;
+    const icons = { images: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', layout: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', paper: 'M6 3h8l4 4v14H6zM14 3v4h4', style: 'M12 3a9 9 0 100 18zM12 3a9 9 0 010 18', saved: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 104 0 2 2 0 10-4 0M6 17a2 2 0 104 0 2 2 0 10-4 0', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', up: 'M12 16V5M7 9l5-5 5 5M5 20h14', print: 'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z', pdf: 'M7 3h7l5 5v13H7zM14 3v5h5M9 13h6M9 17h6', png: 'M4 5h16v14H4zM8 15l3-3 2 2 2-2 3 3', chev: 'M6 9l6 6 6-6', keys: 'M4 6h16v12H4zM7 10h.01M12 10h.01M17 10h.01M8 14h8', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1.5-3 4.5-4.5 8-4.5S18.5 17 20 20' };
+    document.querySelectorAll('[data-i]').forEach(s => s.innerHTML = `<path d="${icons[s.dataset.i]}"/>`);
+    const cards = ['Front', 'Back'].map(side => ({ side, name: side, img: null, gray: null, zoom: 1, px: 0, py: 0, rot: 0, fit: 'cover' }));
+    let sel = cards[0];
+    cards.forEach(c => {
+      c.on = true;
+      const s = document.createElement('div'); s.className = 'slot';
+      s.innerHTML = `<div class="slothead"><h3></h3><label class="check"><input type="checkbox" checked> Include</label></div>
   <button class="drop"><canvas class="thumb" width="171" height="108"></canvas><span></span></button><input type="file" accept="image/*" multiple hidden>`;
-  $('cards').append(s);
-  const q=x=>s.querySelector(x),drop=q('.drop');
-  Object.assign(c,{el:s,file:q('[type=file]'),box:q('[type=checkbox]')});
-  const take=files=>{sel=c;load(c,files[0]);if(files[1])load(cards[1-cards.indexOf(c)],files[1]);};
-  drop.onclick=()=>{sel=c;update();c.file.click();};
-  c.box.onchange=()=>{c.on=c.box.checked;page=0;update();};
-  c.file.onchange=()=>{take(c.file.files);c.file.value='';};
-  s.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
-  s.ondragleave=()=>drop.classList.remove('over');
-  s.ondrop=e=>{e.preventDefault();drop.classList.remove('over');take(e.dataTransfer.files);};
-});
-function load(c,f){
-  if(!f)return;
-  if(!f.type.startsWith('image/'))return say('That file is not an image. Use JPG, PNG or WebP.');
-  const url=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{
-    const k=Math.min(1,3000/Math.max(im.width,im.height));
-    const cv=document.createElement('canvas');
-    cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-    URL.revokeObjectURL(url);
-    Object.assign(c,{img:cv,gray:null,zoom:1,px:0,py:0,rot:0});
-    say('');update();
-  };
-  im.onerror=()=>{URL.revokeObjectURL(url);say('This image could not be opened. Save it as JPG or PNG and try again.');};
-  im.src=url;
-}
+      $('cards').append(s);
+      const q = x => s.querySelector(x), drop = q('.drop');
+      Object.assign(c, { el: s, file: q('[type=file]'), box: q('[type=checkbox]') });
+      const take = files => { sel = c; load(c, files[0]); if (files[1]) load(cards[1 - cards.indexOf(c)], files[1]); };
+      drop.onclick = () => { sel = c; update(); c.file.click(); };
+      c.box.onchange = () => { c.on = c.box.checked; page = 0; update(); };
+      c.file.onchange = () => { take(c.file.files); c.file.value = ''; };
+      s.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+      s.ondragleave = () => drop.classList.remove('over');
+      s.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); };
+    });
+    function load(c, f) {
+      if (!f) return;
+      if (!f.type.startsWith('image/')) return say('That file is not an image. Use JPG, PNG or WebP.');
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 3000 / Math.max(im.width, im.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        Object.assign(c, { img: cv, gray: null, zoom: 1, px: 0, py: 0, rot: 0 });
+        say(''); update();
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); say('This image could not be opened. Save it as JPG or PNG and try again.'); };
+      im.src = url;
+    }
 
-function grayOf(c){
-  if(c.gray)return c.gray;
-  const cv=document.createElement('canvas');
-  cv.width=c.img.width;cv.height=c.img.height;
-  const g=cv.getContext('2d');
-  g.drawImage(c.img,0,0);
-  const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;
-  for(let i=0;i<p.length;i+=4){
-    const l=.299*p[i]+.587*p[i+1]+.114*p[i+2];
-    p[i]=p[i+1]=p[i+2]=(l-128)*1.35+138;
-  }
-  g.putImageData(d,0,0);
-  return c.gray=cv;
-}
-
-function geom(c){
-  const side=c.rot%180!==0;
-  const w=side?c.img.height:c.img.width,h=side?c.img.width:c.img.height;
-  const s=(c.fit==='cover'?Math.max:Math.min)(CW/w,CH/h)*c.zoom;
-  return {s,w:w*s,h:h*s};
-}
-
-function frame(g,x,y){
-  const r=+$('radius').value,x2=x+CW,y2=y+CH;
-  g.beginPath();g.moveTo(x+r,y);
-  g.arcTo(x2,y,x2,y2,r);g.arcTo(x2,y2,x,y2,r);
-  g.arcTo(x,y2,x,y,r);g.arcTo(x,y,x2,y,r);g.closePath();
-}
-const val=id=>Math.max(0,+$(id).value||0)*(id==='copies'?1:UNIT[unit]);
-function layout(){
-  CW=Math.min(400,Math.max(20,val('kw')));CH=Math.min(400,Math.max(20,val('kh')));
-  let [, pw, ph]=$('paper').value.split('|');
-  if(!pw){pw=val('cw');ph=val('ch');}
-  pw=Math.min(500,Math.max(50,+pw));ph=Math.min(500,Math.max(50,+ph));
-  if(($('orient').value==='l')!==(pw>ph))[pw,ph]=[ph,pw];
-  const g=val('gap'),lab=$('labels').checked?6:0,cellH=CH+lab;
-  const aw=pw-val('ml')-val('mr'),ah=ph-val('mt')-val('mb');
-  const set=cards.filter(c=>c.on),duplex=$('mode').value==='duplex'&&set.length===2;
-  const maxC=Math.floor((aw+g+.01)/(CW+g)),rows=Math.floor((ah+g+.01)/(cellH+g));
-  const empty=note=>({pw,ph,pages:[[]],note,cols:0,rows:0,maxC:0,per:0,perCopy:1,duplex});
-  if(!set.length)return empty('Tick Include on the front or the back.');
-  if(maxC<1||rows<1)return empty('A card does not fit. Reduce the margins or use larger paper.');
-  const groups=duplex?set.map(c=>[c]):[set],size=groups[0].length;
-  const n=Math.min(100,Math.max(1,Math.round(val('copies'))))*size;
-  const want=+$('cols').value;
-  const auto=n<=2&&n<=rows?1:size===2&&maxC>1?maxC-maxC%2:maxC;
-  const cols=Math.min(maxC,want||auto);
-  const per=cols*rows,used=Math.ceil(Math.min(n,per)/cols);
-  const x0=val('ml')+(aw-cols*CW-(cols-1)*g)*$('halign').value,y0=val('mt')+(ah-used*cellH-(used-1)*g)*$('valign').value;
-  // Back pages are mirrored so they land behind the fronts when the sheet is flipped
-  const mirrorX=($('flip').value==='long')===(ph>=pw);
-  const bx=(+$('bx').value||0)*UNIT[unit],by=(+$('by').value||0)*UNIT[unit];
-  const pages=[],count=Math.ceil(n/per);
-  for(let p=0;p<count;p++)groups.forEach((grp,side)=>{
-    const slots=[];
-    for(let i=p*per;i<Math.min(n,(p+1)*per);i++){
-      const k=i%per;
-      let x=x0+(k%cols)*(CW+g),y=y0+Math.floor(k/cols)*(cellH+g)+lab,turn=false;
-      if(duplex&&$('halign').value==='0.5'){
-        const inRow=Math.min(cols,Math.min(n,(p+1)*per)-p*per-(k-k%cols));
-        x+=(cols-inRow)*(CW+g)/2;
+    function grayOf(c) {
+      if (c.gray) return c.gray;
+      const cv = document.createElement('canvas');
+      cv.width = c.img.width; cv.height = c.img.height;
+      const g = cv.getContext('2d');
+      g.drawImage(c.img, 0, 0);
+      const d = g.getImageData(0, 0, cv.width, cv.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const l = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2];
+        p[i] = p[i + 1] = p[i + 2] = (l - 128) * 1.35 + 138;
       }
-      if(duplex&&side){
-        if(mirrorX)x=pw-x-CW;else{y=ph-y-CH;turn=true;}
-        x+=bx;y+=by;
+      g.putImageData(d, 0, 0);
+      return c.gray = cv;
+    }
+
+    function geom(c) {
+      const side = c.rot % 180 !== 0;
+      const w = side ? c.img.height : c.img.width, h = side ? c.img.width : c.img.height;
+      const s = (c.fit === 'cover' ? Math.max : Math.min)(CW / w, CH / h) * c.zoom;
+      return { s, w: w * s, h: h * s };
+    }
+
+    function frame(g, x, y) {
+      const r = +$('radius').value, x2 = x + CW, y2 = y + CH;
+      g.beginPath(); g.moveTo(x + r, y);
+      g.arcTo(x2, y, x2, y2, r); g.arcTo(x2, y2, x, y2, r);
+      g.arcTo(x, y2, x, y, r); g.arcTo(x, y, x2, y, r); g.closePath();
+    }
+    const val = id => Math.max(0, +$(id).value || 0) * (id === 'copies' ? 1 : UNIT[unit]);
+    function layout() {
+      CW = Math.min(400, Math.max(20, val('kw'))); CH = Math.min(400, Math.max(20, val('kh')));
+      let [, pw, ph] = $('paper').value.split('|');
+      if (!pw) { pw = val('cw'); ph = val('ch'); }
+      pw = Math.min(500, Math.max(50, +pw)); ph = Math.min(500, Math.max(50, +ph));
+      if (($('orient').value === 'l') !== (pw > ph)) [pw, ph] = [ph, pw];
+      const g = val('gap'), lab = $('labels').checked ? 6 : 0, cellH = CH + lab;
+      const aw = pw - val('ml') - val('mr'), ah = ph - val('mt') - val('mb');
+      const set = cards.filter(c => c.on), duplex = $('mode').value === 'duplex' && set.length === 2;
+      const maxC = Math.floor((aw + g + .01) / (CW + g)), rows = Math.floor((ah + g + .01) / (cellH + g));
+      const empty = note => ({ pw, ph, pages: [[]], note, cols: 0, rows: 0, maxC: 0, per: 0, perCopy: 1, duplex });
+      if (!set.length) return empty('Tick Include on the front or the back.');
+      if (maxC < 1 || rows < 1) return empty('A card does not fit. Reduce the margins or use larger paper.');
+      const groups = duplex ? set.map(c => [c]) : [set], size = groups[0].length;
+      const n = Math.min(100, Math.max(1, Math.round(val('copies')))) * size;
+      const want = +$('cols').value;
+      const auto = n <= 2 && n <= rows ? 1 : size === 2 && maxC > 1 ? maxC - maxC % 2 : maxC;
+      const cols = Math.min(maxC, want || auto);
+      const per = cols * rows, used = Math.ceil(Math.min(n, per) / cols);
+      const x0 = val('ml') + (aw - cols * CW - (cols - 1) * g) * $('halign').value, y0 = val('mt') + (ah - used * cellH - (used - 1) * g) * $('valign').value;
+      // Back pages are mirrored so they land behind the fronts when the sheet is flipped
+      const mirrorX = ($('flip').value === 'long') === (ph >= pw);
+      const bx = (+$('bx').value || 0) * UNIT[unit], by = (+$('by').value || 0) * UNIT[unit];
+      const pages = [], count = Math.ceil(n / per);
+      for (let p = 0; p < count; p++)groups.forEach((grp, side) => {
+        const slots = [];
+        for (let i = p * per; i < Math.min(n, (p + 1) * per); i++) {
+          const k = i % per;
+          let x = x0 + (k % cols) * (CW + g), y = y0 + Math.floor(k / cols) * (cellH + g) + lab, turn = false;
+          if (duplex && $('halign').value === '0.5') {
+            const inRow = Math.min(cols, Math.min(n, (p + 1) * per) - p * per - (k - k % cols));
+            x += (cols - inRow) * (CW + g) / 2;
+          }
+          if (duplex && side) {
+            if (mirrorX) x = pw - x - CW; else { y = ph - y - CH; turn = true; }
+            x += bx; y += by;
+          }
+          slots.push({ c: grp[i % grp.length], x, y, turn });
+        }
+        pages.push(slots);
+      });
+      const note = want > maxC ? `Only ${maxC} column(s) fit on this paper.` : Math.min(val('mt'), val('mb'), val('ml'), val('mr')) < 5 ? 'Many printers clip margins under 5 mm.' : '';
+      return { pw, ph, pages, note, cols, rows, maxC, per, perCopy: size, duplex };
+    }
+
+    const DASH = { dashed: [2, 1.2], long: [4, 1.6], dashdot: [3, 1, .4, 1] };
+    function border(g, x, y, w) {
+      const style = $('bstyle').value;
+      if (style === 'none') return;
+      g.save();
+      g.strokeStyle = $('bcolor').value; g.lineWidth = w;
+      if (style === 'corners') {
+        const n = Math.min(6, CW / 4, CH / 4);
+        g.beginPath();
+        for (const [cx, dx] of [[x, 1], [x + CW, -1]]) for (const [cy, dy] of [[y, 1], [y + CH, -1]]) { g.moveTo(cx + dx * n, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + dy * n); }
+        g.stroke();
+      } else {
+        frame(g, x, y);
+        g.setLineDash(DASH[style] || []);
+        if (style === 'dotted') { g.lineCap = 'round'; g.setLineDash([0, w * 2.5]); }
+        if (style === 'double') g.lineWidth = w * 3;
+        g.stroke();
+        if (style === 'double') { g.strokeStyle = $('pcolor').value; g.lineWidth = w; g.stroke(); }
       }
-      slots.push({c:grp[i%grp.length],x,y,turn});
-    }
-    pages.push(slots);
-  });
-  const note=want>maxC?`Only ${maxC} column(s) fit on this paper.`:Math.min(val('mt'),val('mb'),val('ml'),val('mr'))<5?'Many printers clip margins under 5 mm.':'';
-  return {pw,ph,pages,note,cols,rows,maxC,per,perCopy:size,duplex};
-}
-
-const DASH={dashed:[2,1.2],long:[4,1.6],dashdot:[3,1,.4,1]};
-function border(g,x,y,w){
-  const style=$('bstyle').value;
-  if(style==='none')return;
-  g.save();
-  g.strokeStyle=$('bcolor').value;g.lineWidth=w;
-  if(style==='corners'){
-    const n=Math.min(6,CW/4,CH/4);
-    g.beginPath();
-    for(const [cx,dx] of [[x,1],[x+CW,-1]])for(const [cy,dy] of [[y,1],[y+CH,-1]]){g.moveTo(cx+dx*n,cy);g.lineTo(cx,cy);g.lineTo(cx,cy+dy*n);}
-    g.stroke();
-  }else{
-    frame(g,x,y);
-    g.setLineDash(DASH[style]||[]);
-    if(style==='dotted'){g.lineCap='round';g.setLineDash([0,w*2.5]);}
-    if(style==='double')g.lineWidth=w*3;
-    g.stroke();
-    if(style==='double'){g.strokeStyle=$('pcolor').value;g.lineWidth=w;g.stroke();}
-  }
-  g.restore();
-}
-
-// Draws one page in millimetre units
-function draw(cv,preview,i){
-  const g=cv.getContext('2d'),k=cv.width/plan.pw;
-  g.setTransform(1,0,0,1,0,0);
-  g.fillStyle=$('pcolor').value;g.fillRect(0,0,cv.width,cv.height);
-  g.setTransform(k,0,0,cv.height/plan.ph,0,0);
-  g.imageSmoothingQuality='high';
-  g.textAlign='center';g.textBaseline='middle';
-  if($('rule').checked){
-    const x=Math.max(5,val('ml')),y=plan.ph-4;
-    g.strokeStyle=g.fillStyle='#000';g.lineWidth=.2;
-    g.beginPath();g.moveTo(x,y-1);g.lineTo(x,y+1);g.moveTo(x,y);g.lineTo(x+50,y);g.moveTo(x+50,y-1);g.lineTo(x+50,y+1);g.stroke();
-    g.font='2.5px sans-serif';g.fillText('50 mm check',x+61,y);
-  }
-  if($('cut').checked){
-    g.strokeStyle='#000';g.lineWidth=.15;g.beginPath();
-    for(const {x,y} of plan.pages[i])for(const [cx,dx] of [[x,-1],[x+CW,1]])for(const [cy,dy] of [[y,-1],[y+CH,1]]){
-      g.moveTo(cx+dx*.8,cy);g.lineTo(cx+dx*2.8,cy);g.moveTo(cx,cy+dy*.8);g.lineTo(cx,cy+dy*2.8);
-    }
-    g.stroke();
-  }
-  for(const {c,x,y,turn} of plan.pages[i]){
-    const mid=x+CW/2;
-    g.save();
-    if(turn){g.translate(mid,y+CH/2);g.rotate(Math.PI);g.translate(-mid,-(y+CH/2));}
-    if($('labels').checked){
-      g.fillStyle='#000';g.font='bold 3.2px sans-serif';
-      g.fillText(c.name.toUpperCase(),mid,y-3,CW);
-    }
-    if(c.img){
-      g.save();frame(g,x,y);g.clip();
-      g.translate(mid+c.px,y+CH/2+c.py);
-      g.rotate(c.rot*Math.PI/180);
-      const s=geom(c).s;g.scale(s,s);
-      const src=$('bw').checked?grayOf(c):c.img;
-      g.drawImage(src,-src.width/2,-src.height/2);
       g.restore();
-      const text=$('wm').value.trim();
-      if(text){
-        g.save();frame(g,x,y);g.clip();g.translate(mid,y+CH/2);g.rotate(-Math.atan(CH/CW));
-        g.fillStyle='rgba(90,90,90,.55)';g.font=`bold ${CH*.11}px sans-serif`;g.fillText(text,0,0,CW);g.restore();
+    }
+
+    // Draws one page in millimetre units
+    function draw(cv, preview, i) {
+      const g = cv.getContext('2d'), k = cv.width / plan.pw;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = $('pcolor').value; g.fillRect(0, 0, cv.width, cv.height);
+      g.setTransform(k, 0, 0, cv.height / plan.ph, 0, 0);
+      g.imageSmoothingQuality = 'high';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      if ($('rule').checked) {
+        const x = Math.max(5, val('ml')), y = plan.ph - 4;
+        g.strokeStyle = g.fillStyle = '#000'; g.lineWidth = .2;
+        g.beginPath(); g.moveTo(x, y - 1); g.lineTo(x, y + 1); g.moveTo(x, y); g.lineTo(x + 50, y); g.moveTo(x + 50, y - 1); g.lineTo(x + 50, y + 1); g.stroke();
+        g.font = '2.5px sans-serif'; g.fillText('50 mm check', x + 61, y);
       }
-      border(g,x,y,Math.max(+$('bwidth').value*25.4/72,preview?1/k:0));
-    }else{
-      frame(g,x,y);g.strokeStyle='#6b7773';g.lineWidth=.35;
-      g.setLineDash([2,1.5]);g.stroke();g.setLineDash([]);
-      g.fillStyle='#52615c';
-      g.font='bold 5px sans-serif';g.fillText(c.name,mid,y+CH/2-4,CW-8);
-      g.font='3.5px sans-serif';g.fillText(`${fmt(CW)} × ${fmt(CH)} ${unit}`,mid,y+CH/2+4);
+      if ($('cut').checked) {
+        g.strokeStyle = '#000'; g.lineWidth = .15; g.beginPath();
+        for (const { x, y } of plan.pages[i]) for (const [cx, dx] of [[x, -1], [x + CW, 1]]) for (const [cy, dy] of [[y, -1], [y + CH, 1]]) {
+          g.moveTo(cx + dx * .8, cy); g.lineTo(cx + dx * 2.8, cy); g.moveTo(cx, cy + dy * .8); g.lineTo(cx, cy + dy * 2.8);
+        }
+        g.stroke();
+      }
+      for (const { c, x, y, turn } of plan.pages[i]) {
+        const mid = x + CW / 2;
+        g.save();
+        if (turn) { g.translate(mid, y + CH / 2); g.rotate(Math.PI); g.translate(-mid, -(y + CH / 2)); }
+        if ($('labels').checked) {
+          g.fillStyle = '#000'; g.font = 'bold 3.2px sans-serif';
+          g.fillText(c.name.toUpperCase(), mid, y - 3, CW);
+        }
+        if (c.img) {
+          g.save(); frame(g, x, y); g.clip();
+          g.translate(mid + c.px, y + CH / 2 + c.py);
+          g.rotate(c.rot * Math.PI / 180);
+          const s = geom(c).s; g.scale(s, s);
+          const src = $('bw').checked ? grayOf(c) : c.img;
+          g.drawImage(src, -src.width / 2, -src.height / 2);
+          g.restore();
+          const text = $('wm').value.trim();
+          if (text) {
+            g.save(); frame(g, x, y); g.clip(); g.translate(mid, y + CH / 2); g.rotate(-Math.atan(CH / CW));
+            g.fillStyle = 'rgba(90,90,90,.55)'; g.font = `bold ${CH * .11}px sans-serif`; g.fillText(text, 0, 0, CW); g.restore();
+          }
+          border(g, x, y, Math.max(+$('bwidth').value * 25.4 / 72, preview ? 1 / k : 0));
+        } else {
+          frame(g, x, y); g.strokeStyle = '#6b7773'; g.lineWidth = .35;
+          g.setLineDash([2, 1.5]); g.stroke(); g.setLineDash([]);
+          g.fillStyle = '#52615c';
+          g.font = 'bold 5px sans-serif'; g.fillText(c.name, mid, y + CH / 2 - 4, CW - 8);
+          g.font = '3.5px sans-serif'; g.fillText(`${fmt(CW)} × ${fmt(CH)} ${unit}`, mid, y + CH / 2 + 4);
+        }
+        if (preview && c === sel) { g.strokeStyle = '#1a73e8'; g.lineWidth = .5; g.setLineDash([1.2, 1]); g.strokeRect(x - 1.2, y - 1.2, CW + 2.4, CH + 2.4); g.setLineDash([]); }
+        g.restore();
+      }
     }
-    if(preview&&c===sel){g.strokeStyle='#1a73e8';g.lineWidth=.5;g.setLineDash([1.2,1]);g.strokeRect(x-1.2,y-1.2,CW+2.4,CH+2.4);g.setLineDash([]);}
-    g.restore();
-  }
-}
 
-function update(){
-  $('customwrap').hidden=$('type').value!=='';
-  $('customsize').hidden=$('paper').value!=='Custom';
-  if(!sel.on)sel=cards.find(c=>c.on)||sel;
-  for(const c of cards){
-    c.name=docName()+' '+c.side;
-    c.el.querySelector('h3').textContent=c.name;
-    c.el.querySelector('.drop span').textContent=c.img?'Replace image':'Choose or drop image';
-    c.el.classList.toggle('active',c===sel);c.box.checked=c.on;
-    const t=c.el.querySelector('.thumb');t.hidden=!c.img;
-    if(c.img){const k=Math.min(t.width/c.img.width,t.height/c.img.height),w=c.img.width*k,h=c.img.height*k,x=t.getContext('2d');x.clearRect(0,0,t.width,t.height);x.drawImage(c.img,(t.width-w)/2,(t.height-h)/2,w,h);}
-  }
-  $('selname').textContent=sel.side;
-  for(const b of document.querySelectorAll('[data-a]'))b.disabled=!sel.img;
-  for(const a of ['cover','contain'])document.querySelector(`[data-a=${a}]`).setAttribute('aria-pressed',sel.fit===a);
-  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===$('copies').value));
-  $('duplexopts').hidden=$('mode').value!=='duplex';
-  plan=layout();
-  const {pw,ph,pages,cols,rows,maxC}=plan;
-  page=Math.min(page,pages.length-1);
-  view.style.setProperty('--r',pw/ph);
-  $('badge').textContent=`Page ${page+1} of ${pages.length}`;
-  $('fits').textContent=cols?`Up to ${maxC} across × ${rows} down, ${maxC*rows} cards per page.`:'No card fits.';
-  $('fill').disabled=!cols;
-  $('prev').disabled=page===0;$('next').disabled=page===pages.length-1;
-  say(plan.note);
-  syncIcons();
-  $('bstyle').syncSample();
-  for(const o of $('paper').options){const [n,w,h]=o.value.split('|');o.textContent=w?`${n==='4x6'?'4 × 6 in photo':n} (${fmt(+w)} × ${fmt(+h)} ${unit})`:n;}
-  const w=Math.round(view.clientWidth*(devicePixelRatio||1));
-  if(w){view.width=w;view.height=Math.round(w*ph/pw);draw(view,true,page);}
-}
-
-// Drag to pan, click to select
-let drag=null;
-const at=e=>{const r=view.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*plan.pw,y:(e.clientY-r.top)/r.height*plan.ph};};
-const hit=p=>plan.pages[page].find(t=>p.x>=t.x&&p.x<=t.x+CW&&p.y>=t.y&&p.y<=t.y+CH);
-view.onpointerdown=e=>{
-  const p=at(e),t=hit(p);
-  if(!t)return;
-  sel=t.c;update();
-  if(!sel.img)return;
-  drag={c:sel,p,px:sel.px,py:sel.py,dir:t.turn?-1:1};view.setPointerCapture(e.pointerId);
-};
-view.onpointermove=e=>{
-  if(!drag)return;
-  const p=at(e),{c,dir}=drag,m=geom(c);
-  const lim=(v,n)=>Math.max(-n,Math.min(n,v));
-  c.px=lim(drag.px+dir*(p.x-drag.p.x),(m.w+CW)/2-5);
-  c.py=lim(drag.py+dir*(p.y-drag.p.y),(m.h+CH)/2-5);
-  draw(view,true,page);
-};
-view.onpointerup=view.onpointercancel=()=>drag=null;
-view.onclick=e=>{const c=hit(at(e))?.c;if(c&&!c.img)c.file.click();};
-view.addEventListener('touchstart',e=>{if(hit(at(e.touches[0]))?.c.img)e.preventDefault();},{passive:false});
-view.ondragover=e=>e.preventDefault();
-view.ondrop=e=>{e.preventDefault();const c=hit(at(e))?.c;if(c){sel=c;load(c,e.dataTransfer.files[0]);}};
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>e.preventDefault());
-
-function renderPage(i){
-  const cv=document.createElement('canvas');
-  cv.width=Math.round(plan.pw/25.4*DPI);cv.height=Math.round(plan.ph/25.4*DPI);
-  draw(cv,false,i);
-  return cv;
-}
-function render(){
-  const {pw,ph}=plan;
-  $('pagecss').textContent=`@page{size:${pw}mm ${ph}mm;margin:0}`;
-  $('sheet').replaceChildren(...plan.pages.map((_,i)=>{
-    const cv=renderPage(i);
-    cv.style.width=pw+'mm';cv.style.height=(ph-.2)+'mm';
-    return cv;
-  }));
-}
-const ready=()=>!!plan.pages[0].length||(say(plan.note),false);
-addEventListener('beforeprint',render);
-const hosted=!!window.claude?.use;
-async function save(filename,data){
-  if(!hosted){
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(data);a.download=filename;
-    document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    return say(filename+' download started.');
-  }
-  if(!downloads)return say('Downloads are not available in this view.');
-  try{await downloads.save({filename,data});say(filename+' saved.');}
-  catch(e){say(filename+' was not saved. Try again.');}
-}
-const doPrint=()=>{
-  if(!ready())return;
-  if(hosted)return say('This view cannot open the print dialog. Use Export, PDF, then print that file.');
-  render();window.print();
-};
-$('print').onclick=doPrint;
-if(hosted)(async()=>{try{downloads=await claude.use('downloads');}catch(e){}})();
-const docName=()=>$('type').value||$('custom').value.trim()||'Card';
-const fileBase=()=>(docName().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||'Card')+'-'+$('paper').value.split('|')[0];
-// Adds a pHYs chunk so the PNG reports 300 DPI
-function withDpi(b){
-  const chunk=new Uint8Array(21),v=new DataView(chunk.buffer),ppm=Math.round(DPI/.0254);
-  v.setUint32(0,9);chunk.set([112,72,89,115],4);
-  v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1;
-  let crc=-1;
-  for(let i=4;i<17;i++){
-    crc^=chunk[i];
-    for(let j=0;j<8;j++)crc=(crc>>>1)^(crc&1?0xedb88320:0);
-  }
-  v.setUint32(17,~crc>>>0);
-  return new Blob([b.slice(0,33),chunk,b.slice(33)],{type:'image/png'});
-}
-$('png').onclick=()=>{
-  if(!ready())return;
-  renderPage(page).toBlob(b=>b?save(`${fileBase()}-page${page+1}.png`,withDpi(b)):say('The PNG could not be created.'),'image/png');
-};
-$('pdf').onclick=()=>{
-  if(!ready())return;
-  if(!window.jspdf)return say(hosted?'The PDF library did not load. Use Export → PDF instead.':'PDF library is offline. Use Print, then Save as PDF.');
-  const {pw,ph}=plan,o=pw>ph?'l':'p';
-  const doc=new jspdf.jsPDF({unit:'mm',format:[pw,ph],orientation:o,compress:true});
-  plan.pages.forEach((_,i)=>{
-    if(i)doc.addPage([pw,ph],o);
-    doc.addImage(renderPage(i).toDataURL('image/jpeg',.95),'JPEG',0,0,pw,ph);
-  });
-  save(fileBase()+'.pdf',doc.output('blob'));
-};
-
-// Settings: only known fields are read, and every value is checked
-const keys=['cut','rule','wm','unit','kw','kh','halign','valign','type','custom','copies','mode','flip','bx','by','cols','gap','mt','mb','ml','mr','paper','orient','cw','ch','bstyle','bwidth','radius','bcolor','pcolor','bw','labels'];
-const isLen=k=>$(k).hasAttribute('data-len');
-function setUnit(u){
-  for(const el of document.querySelectorAll('[data-len]'))
-    if(el.value!=='')el.value=+(el.value*UNIT[unit]/UNIT[u]).toFixed(4);
-  unit=u;$('unit').value=u;
-}
-const read=()=>Object.fromEntries(keys.map(k=>[k,$(k).type==='checkbox'?$(k).checked:isLen(k)?+val(k).toFixed(3):$(k).value]));
-// Lengths are stored in millimetres
-function apply(s,fits,on){
-  cards.forEach((c,i)=>{if(typeof on?.[i]==='boolean')c.on=on[i];});
-  if(UNIT[s.unit])setUnit(s.unit);
-  for(const k of keys){
-    const el=$(k),v=s[k];
-    if(k==='unit')continue;
-    if(el.type==='checkbox'){if(typeof v==='boolean')el.checked=v;}
-    else if(el.type==='number'){
-      const n=parseFloat(v),u=isLen(k)?UNIT[unit]:1;
-      if(Number.isFinite(n))el.value=+(Math.min(+el.max,Math.max(+el.min,n))/u).toFixed(4);
-    }else if(typeof v==='string'){
-      if(el.tagName!=='SELECT')el.value=v.slice(0,30);
-      else if([...el.options].some(o=>o.value===v))el.value=v;
+    function update() {
+      $('customwrap').hidden = $('type').value !== '';
+      $('customsize').hidden = $('paper').value !== 'Custom';
+      if (!sel.on) sel = cards.find(c => c.on) || sel;
+      for (const c of cards) {
+        c.name = docName() + ' ' + c.side;
+        c.el.querySelector('h3').textContent = c.name;
+        c.el.querySelector('.drop span').textContent = c.img ? 'Replace image' : 'Choose or drop image';
+        c.el.classList.toggle('active', c === sel); c.box.checked = c.on;
+        const t = c.el.querySelector('.thumb'); t.hidden = !c.img;
+        if (c.img) { const k = Math.min(t.width / c.img.width, t.height / c.img.height), w = c.img.width * k, h = c.img.height * k, x = t.getContext('2d'); x.clearRect(0, 0, t.width, t.height); x.drawImage(c.img, (t.width - w) / 2, (t.height - h) / 2, w, h); }
+      }
+      $('selname').textContent = sel.side;
+      $('tools').dataset.style = $('toolstyle').value;
+      document.body.classList.toggle('hide-keys', !$('showkeys').checked);
+      for (const b of document.querySelectorAll('[data-a]')) b.disabled = b.dataset.a === 'swap' ? !cards.some(c => c.img) : !sel.img;
+      for (const a of ['cover', 'contain']) document.querySelector(`[data-a=${a}]`).setAttribute('aria-pressed', sel.fit === a);
+      document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === $('copies').value));
+      $('duplexopts').hidden = $('mode').value !== 'duplex';
+      $('borderopts').hidden = $('bstyle').value === 'none';
+      plan = layout();
+      const { pw, ph, pages, cols, rows, maxC } = plan;
+      page = Math.min(page, pages.length - 1);
+      view.style.setProperty('--r', pw / ph);
+      $('badge').textContent = `Page ${page + 1} of ${pages.length}`;
+      $('fits').textContent = cols ? `Up to ${maxC} across × ${rows} down, ${maxC * rows} cards per page.` : 'No card fits.';
+      $('fill').disabled = !cols;
+      $('prev').disabled = page === 0; $('next').disabled = page === pages.length - 1;
+      say(plan.note);
+      syncIcons();
+      $('bstyle').syncSample();
+      for (const o of $('paper').options) { const [n, w, h] = o.value.split('|'); o.textContent = w ? `${n === '4x6' ? '4 × 6 in photo' : n} (${fmt(+w)} × ${fmt(+h)} ${unit})` : n; }
+      const w = Math.round(view.clientWidth * (devicePixelRatio || 1));
+      if (w) { view.width = w; view.height = Math.round(w * ph / pw); draw(view, true, page); }
     }
-  }
-  $('all').value='';
-  if(s.border===false&&!s.bstyle)$('bstyle').value='none';
-  cards.forEach((c,i)=>{if(['cover','contain'].includes(fits?.[i])){c.fit=fits[i];c.px=c.py=0;}});
-  page=0;update();
-}
-const defaults=read();
-const settingsJSON=()=>JSON.stringify({app:'id-card-print',version:1,settings:read(),fits:cards.map(c=>c.fit),on:cards.map(c=>c.on)},null,2);
-$('exp').onclick=()=>save('card-print-settings.json',new Blob([settingsJSON()],{type:'application/json'}));
-$('copy').onclick=async()=>{
-  const text=settingsJSON(),box=$('json');
-  try{await navigator.clipboard.writeText(text);box.hidden=true;say('Settings copied.');}
-  catch(e){box.value=text;box.hidden=false;box.select();say('Press Ctrl + C to copy the selected text.');}
-};
-$('imp').onclick=()=>$('impfile').click();
-$('impfile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';
-  if(!f)return;
-  try{
-    const d=JSON.parse(await f.text());
-    if(d.app!=='id-card-print'||!d.settings)throw 0;
-    apply(d.settings,d.fits,d.on);say('Settings imported.');
-  }catch(err){say('That is not a settings file from this app.');}
-};
-$('defaults').onclick=()=>{apply(defaults,['cover','cover'],[true,true]);say('Defaults restored.');};
-keys.forEach(k=>$(k).oninput=update);
-$('unit').oninput=()=>{setUnit($('unit').value);update();};
-$('std').onclick=()=>{$('kw').value=+(85.6/UNIT[unit]).toFixed(4);$('kh').value=+(54/UNIT[unit]).toFixed(4);update();};
-$('fill').onclick=()=>{
-  $('gap').value=+(3/UNIT[unit]).toFixed(4);$('cols').value=0;
-  $('copies').value=100;const p=layout();
-  $('copies').value=Math.min(100,Math.max(1,Math.floor(p.per/p.perCopy)));page=0;update();
-};
-$('all').oninput=()=>{if($('all').value==='')return;for(const k of ['mt','mb','ml','mr'])$(k).value=$('all').value;update();};
-document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
-  $('copies').value=b.dataset.n;$('gap').value=+((b.dataset.n==='1'?16:3)/UNIT[unit]).toFixed(4);$('cols').value=0;page=0;update();
-});
-document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));
-  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab);
-});
-$('prev').onclick=()=>{page--;update();};
-$('next').onclick=()=>{page++;update();};
 
-// Icon buttons drive the hidden selects, so saved settings keep working
-const svg=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-const art={orient:{p:'M7 3h10v18H7z',l:'M3 7h18v10H3z'},
-halign:{0:'M4 4v16M8 8h10M8 16h7','0.5':'M12 4v16M6 8h12M8 16h8',1:'M20 4v16M6 8h10M9 16h7'},
-valign:{0:'M4 4h16M8 8v10M16 8v7','0.5':'M4 12h16M8 6v12M16 8v8',1:'M4 20h16M8 6v10M16 9v7'},
-cols:{1:'M7 6h10M7 12h10M7 18h10',2:'M4 6h6M4 12h6M4 18h6M14 6h6M14 12h6M14 18h6',3:'M3 6h4M3 12h4M3 18h4M10 6h4M10 12h4M10 18h4M17 6h4M17 12h4M17 18h4'}};
-const segs=['orient','mode','flip','cols','halign','valign'];
-for(const id of segs){
-  const el=$(id),label=el.parentElement,wrap=document.createElement('div'),box=document.createElement('div');
-  wrap.style.gridColumn='1/-1';box.className='seg '+id;box.setAttribute('role','group');box.setAttribute('aria-label',label.firstChild.textContent);
-  label.replaceWith(wrap);wrap.append(label,box);el.hidden=true;
-  for(const o of el.options){
-    const b=document.createElement('button');b.dataset.v=o.value;b.title=o.text;
-    b.innerHTML=(art[id]?.[o.value]?svg(art[id][o.value]):'')+(id==='cols'&&art.cols[o.value]?'':`<span>${o.text}</span>`);
-    b.onclick=()=>{el.value=o.value;el.oninput();};
-    box.append(b);
-  }
-}
-// Less-used layout options stay folded so the card images remain close
-{const more=document.createElement('details'),grid=document.createElement('div');
-more.innerHTML='<summary>More layout options</summary>';grid.className='two';
-const items=['cols','gap','halign','valign'].map(id=>$(id).closest('.two > *')),home=items[0].parentElement;
-grid.append(...items);more.append(grid);home.after(more);}
-// Border dropdown with a line sample for each style
-{const el=$('bstyle'),dd=document.createElement('details');dd.className='dd';
-const line=(d,y=5,cap='butt')=>`<path d="M2 ${y}H78" stroke-dasharray="${d}" stroke-linecap="${cap}"/>`;
-const art={none:'',solid:line('0'),dashed:line('8 5'),long:line('18 6'),dotted:line('0 6',5,'round'),dashdot:line('12 4 2 4'),double:line('0',3)+line('0',8),corners:'<path d="M2 9V2h14M64 2h14v7"/>'};
-const html=o=>`<svg viewBox="0 0 80 11">${art[o.value]}</svg><span>${o.text}</span>`;
-dd.innerHTML='<summary></summary><div></div>';
-for(const o of el.options){
-  const b=document.createElement('button');b.innerHTML=html(o);
-  b.onclick=()=>{el.value=o.value;dd.open=false;update();};
-  dd.lastChild.append(b);
-}
-el.hidden=true;el.parentElement.after(dd);
-el.syncSample=()=>dd.firstChild.innerHTML=html(el.selectedOptions[0]);
-addEventListener('click',e=>{if(!dd.contains(e.target))dd.open=false;});}
-const presets={Minimal:[6,6,6,6],Narrow:[12.7,12.7,12.7,12.7],Normal:[25.4,25.4,31.8,31.8],Moderate:[25.4,25.4,19.1,19.1],Wide:[25.4,25.4,50.8,50.8]};
-const sidesKeys=['mt','mb','ml','mr'];
-for(const [name,m] of Object.entries(presets)){
-  const b=document.createElement('button'),x=5+m[2]/8,y=3+m[0]/8;
-  b.dataset.m=name;b.title=`Top/bottom ${m[0]} mm, left/right ${m[2]} mm`;
-  b.innerHTML=svg(`M5 3h14v18H5zM${x} ${y}H${24-x}V${24-y}H${x}z`)+`<span>${name}</span>`;
-  b.onclick=()=>{sidesKeys.forEach((k,i)=>$(k).value=+(m[i]/UNIT[unit]).toFixed(4));$('all').value='';page=0;update();};
-  $('presets').append(b);
-}
-function syncIcons(){
-  for(const id of segs)for(const b of $(id).parentElement.parentElement.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===$(id).value);
-  for(const b of $('presets').children)b.setAttribute('aria-pressed',presets[b.dataset.m].every((v,i)=>Math.abs(val(sidesKeys[i])-v)<.05));
-}
+    // Drag to pan, click to select
+    let drag = null;
+    const at = e => { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * plan.pw, y: (e.clientY - r.top) / r.height * plan.ph }; };
+    const hit = p => plan.pages[page].find(t => p.x >= t.x && p.x <= t.x + CW && p.y >= t.y && p.y <= t.y + CH);
+    view.onpointerdown = e => {
+      const p = at(e), t = hit(p);
+      if (!t) return;
+      sel = t.c; update();
+      if (!sel.img) return;
+      drag = { c: sel, p, px: sel.px, py: sel.py, dir: t.turn ? -1 : 1 }; view.setPointerCapture(e.pointerId);
+    };
+    view.onpointermove = e => {
+      if (!drag) return;
+      const p = at(e), { c, dir } = drag, m = geom(c);
+      const lim = (v, n) => Math.max(-n, Math.min(n, v));
+      c.px = lim(drag.px + dir * (p.x - drag.p.x), (m.w + CW) / 2 - 5);
+      c.py = lim(drag.py + dir * (p.y - drag.p.y), (m.h + CH) / 2 - 5);
+      draw(view, true, page);
+    };
+    view.onpointerup = view.onpointercancel = () => drag = null;
+    view.onclick = e => { const c = hit(at(e))?.c; if (c && !c.img) c.file.click(); };
+    view.addEventListener('touchstart', e => { if (hit(at(e.touches[0]))?.c.img) e.preventDefault(); }, { passive: false });
+    view.ondragover = e => e.preventDefault();
+    view.ondrop = e => { e.preventDefault(); const c = hit(at(e))?.c; if (c) { sel = c; load(c, e.dataTransfer.files[0]); } };
+    addEventListener('dragover', e => e.preventDefault());
+    addEventListener('drop', e => e.preventDefault());
 
-const put=(c,f)=>f&&load(c,f);
-const free=()=>cards.find(c=>!c.img)||cards[0];
-addEventListener('paste',e=>{
-  const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));
-  if(!files.length)return;
-  e.preventDefault();
-  if(files[1]){put(cards[0],files[0]);put(cards[1],files[1]);}else put(free(),files[0]);
-});
-const STATE=['img','gray','zoom','px','py','rot','fit'];
-$('swap').onclick=()=>{const [a,b]=cards;for(const k of STATE)[a[k],b[k]]=[b[k],a[k]];update();};
-$('newjob').onclick=()=>{for(const c of cards)Object.assign(c,{on:true,img:null,gray:null,zoom:1,px:0,py:0,rot:0});$('copies').value=1;$('gap').value=+(16/UNIT[unit]).toFixed(4);page=0;update();};
+    function renderPage(i) {
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(plan.pw / 25.4 * DPI); cv.height = Math.round(plan.ph / 25.4 * DPI);
+      draw(cv, false, i);
+      return cv;
+    }
+    function render() {
+      const { pw, ph } = plan;
+      $('pagecss').textContent = `@page{size:${pw}mm ${ph}mm;margin:0}`;
+      $('sheet').replaceChildren(...plan.pages.map((_, i) => {
+        const cv = renderPage(i);
+        cv.style.width = pw + 'mm'; cv.style.height = (ph - .2) + 'mm';
+        return cv;
+      }));
+    }
+    const ready = () => !!plan.pages[0].length || (say(plan.note), false);
+    addEventListener('beforeprint', render);
+    const hosted = !!window.claude?.use;
+    async function save(filename, data) {
+      if (!hosted) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(data); a.download = filename;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        return say(filename + ' download started.');
+      }
+      if (!downloads) return say('Downloads are not available in this view.');
+      try { await downloads.save({ filename, data }); say(filename + ' saved.'); }
+      catch (e) { say(filename + ' was not saved. Try again.'); }
+    }
+    const doPrint = () => {
+      if (!ready()) return;
+      if (hosted) return say('This view cannot open the print dialog. Use Export, PDF, then print that file.');
+      render(); window.print();
+    };
+    $('print').onclick = doPrint;
+    if (hosted) (async () => { try { downloads = await claude.use('downloads'); } catch (e) { } })();
+    const docName = () => $('type').value || $('custom').value.trim() || 'Card';
+    const fileBase = () => (docName().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'Card') + '-' + $('paper').value.split('|')[0];
+    // Adds a pHYs chunk so the PNG reports 300 DPI
+    function withDpi(b) {
+      const chunk = new Uint8Array(21), v = new DataView(chunk.buffer), ppm = Math.round(DPI / .0254);
+      v.setUint32(0, 9); chunk.set([112, 72, 89, 115], 4);
+      v.setUint32(8, ppm); v.setUint32(12, ppm); chunk[16] = 1;
+      let crc = -1;
+      for (let i = 4; i < 17; i++) {
+        crc ^= chunk[i];
+        for (let j = 0; j < 8; j++)crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+      }
+      v.setUint32(17, ~crc >>> 0);
+      return new Blob([b.slice(0, 33), chunk, b.slice(33)], { type: 'image/png' });
+    }
+    $('png').onclick = () => {
+      if (!ready()) return;
+      renderPage(page).toBlob(b => b ? save(`${fileBase()}-page${page + 1}.png`, withDpi(b)) : say('The PNG could not be created.'), 'image/png');
+    };
+    $('pdf').onclick = () => {
+      if (!ready()) return;
+      if (!window.jspdf) return say(hosted ? 'The PDF library did not load. Use Export → PDF instead.' : 'PDF library is offline. Use Print, then Save as PDF.');
+      const { pw, ph } = plan, o = pw > ph ? 'l' : 'p';
+      const doc = new jspdf.jsPDF({ unit: 'mm', format: [pw, ph], orientation: o, compress: true });
+      plan.pages.forEach((_, i) => {
+        if (i) doc.addPage([pw, ph], o);
+        doc.addImage(renderPage(i).toDataURL('image/jpeg', .95), 'JPEG', 0, 0, pw, ph);
+      });
+      save(fileBase() + '.pdf', doc.output('blob'));
+    };
 
-const menu=open=>{$('menu').hidden=!open;$('export').setAttribute('aria-expanded',open);};
-$('export').onclick=e=>{e.stopPropagation();menu($('menu').hidden);};
-addEventListener('click',()=>menu(false));
-$('keys').onclick=()=>$('help').showModal();
-addEventListener('keydown',e=>{
-  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),typing=e.target.matches('input:not([type=checkbox]):not([type=range]),select');
-  let run;
-  if(k==='escape')menu(false);
-  if($('help').open)return;
-  if(mod&&!e.altKey){
-    if(k==='p')run=doPrint;
-    else if(k==='s')run=()=>$('pdf').click();
-    else if(k==='e'&&e.shiftKey)run=()=>$('png').click();
-    else if(k==='o')run=()=>cards[e.shiftKey?1:0].file.click();
-  }else if(e.altKey){
-    const n=+e.code.replace('Digit','');
-    if(n>=1&&n<=4)run=()=>document.querySelectorAll('[data-tab]')[n-1].click();
-    else if(e.code==='KeyX')run=()=>$('swap').click();
-    else if(e.code==='KeyN')run=()=>$('newjob').click();
-  }else if(!typing){
-    const tool={f:'cover',g:'contain',r:'rot','0':'reset',delete:'clear','+':'zin','=':'zin','-':'zout'}[k];
-    if(tool&&!$('help').open)run=()=>document.querySelector(`[data-a=${tool}]`).click();
-    else if(k==='?')run=()=>$('help').showModal();
-    else if(k==='arrowleft'&&!e.target.matches('[type=range]'))run=()=>$('prev').click();
-    else if(k==='arrowright'&&!e.target.matches('[type=range]'))run=()=>$('next').click();
-  }
-  if(run){e.preventDefault();if(!e.repeat)run();}
-});
-const act={
-  cover:()=>{sel.fit='cover';sel.px=sel.py=0;},contain:()=>{sel.fit='contain';sel.px=sel.py=0;},
-  zin:()=>sel.zoom=Math.min(2.5,+(sel.zoom+.05).toFixed(2)),zout:()=>sel.zoom=Math.max(.5,+(sel.zoom-.05).toFixed(2)),
-  rot:()=>{sel.rot=(sel.rot+90)%360;sel.px=sel.py=0;},reset:()=>Object.assign(sel,{zoom:1,px:0,py:0,rot:0}),
-  clear:()=>Object.assign(sel,{img:null,gray:null,zoom:1,px:0,py:0,rot:0})
-};
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{act[b.dataset.a]();update();});
-new ResizeObserver(update).observe(view);
-update();
-</script>
+    // Settings: only known fields are read, and every value is checked
+    const keys = ['cut', 'rule', 'wm', 'unit', 'kw', 'kh', 'halign', 'valign', 'type', 'custom', 'copies', 'mode', 'flip', 'bx', 'by', 'cols', 'gap', 'mt', 'mb', 'ml', 'mr', 'paper', 'orient', 'cw', 'ch', 'bstyle', 'bwidth', 'radius', 'bcolor', 'pcolor', 'bw', 'labels', 'toolstyle', 'showkeys'];
+    const isLen = k => $(k).hasAttribute('data-len');
+    function setUnit(u) {
+      for (const el of document.querySelectorAll('[data-len]'))
+        if (el.value !== '') el.value = +(el.value * UNIT[unit] / UNIT[u]).toFixed(4);
+      unit = u; $('unit').value = u;
+    }
+    const read = () => Object.fromEntries(keys.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : isLen(k) ? +val(k).toFixed(3) : $(k).value]));
+    // Lengths are stored in millimetres
+    function apply(s, fits, on) {
+      cards.forEach((c, i) => { if (typeof on?.[i] === 'boolean') c.on = on[i]; });
+      if (UNIT[s.unit]) setUnit(s.unit);
+      for (const k of keys) {
+        const el = $(k), v = s[k];
+        if (k === 'unit') continue;
+        if (el.type === 'checkbox') { if (typeof v === 'boolean') el.checked = v; }
+        else if (el.type === 'number') {
+          const n = parseFloat(v), u = isLen(k) ? UNIT[unit] : 1;
+          if (Number.isFinite(n)) el.value = +(Math.min(+el.max, Math.max(+el.min, n)) / u).toFixed(4);
+        } else if (typeof v === 'string') {
+          if (el.tagName !== 'SELECT') el.value = v.slice(0, 30);
+          else if ([...el.options].some(o => o.value === v)) el.value = v;
+        }
+      }
+      $('all').value = '';
+      if (s.border === false && !s.bstyle) $('bstyle').value = 'none';
+      cards.forEach((c, i) => { if (['cover', 'contain'].includes(fits?.[i])) { c.fit = fits[i]; c.px = c.py = 0; } });
+      page = 0; update();
+    }
+    const defaults = read();
+    const settingsJSON = () => JSON.stringify({ app: 'id-card-print', version: 1, settings: read(), fits: cards.map(c => c.fit), on: cards.map(c => c.on) }, null, 2);
+    $('exp').onclick = () => save('card-print-settings.json', new Blob([settingsJSON()], { type: 'application/json' }));
+    $('copy').onclick = async () => {
+      const text = settingsJSON(), box = $('json');
+      try { await navigator.clipboard.writeText(text); box.hidden = true; say('Settings copied.'); }
+      catch (e) { box.value = text; box.hidden = false; box.select(); say('Press Ctrl + C to copy the selected text.'); }
+    };
+    $('imp').onclick = () => $('impfile').click();
+    $('impfile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (d.app !== 'id-card-print' || !d.settings) throw 0;
+        apply(d.settings, d.fits, d.on); say('Settings imported.');
+      } catch (err) { say('That is not a settings file from this app.'); }
+    };
+    $('defaults').onclick = () => { apply(defaults, ['cover', 'cover'], [true, true]); say('Defaults restored.'); };
+    keys.forEach(k => $(k).oninput = update);
+    $('unit').oninput = () => { setUnit($('unit').value); update(); };
+    $('std').onclick = () => { $('kw').value = +(85.6 / UNIT[unit]).toFixed(4); $('kh').value = +(54 / UNIT[unit]).toFixed(4); update(); };
+    $('fill').onclick = () => {
+      $('gap').value = +(3 / UNIT[unit]).toFixed(4); $('cols').value = 0;
+      $('copies').value = 100; const p = layout();
+      $('copies').value = Math.min(100, Math.max(1, Math.floor(p.per / p.perCopy))); page = 0; update();
+    };
+    $('all').oninput = () => { if ($('all').value === '') return; for (const k of ['mt', 'mb', 'ml', 'mr']) $(k).value = $('all').value; update(); };
+    document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+      $('copies').value = b.dataset.n; $('gap').value = +((b.dataset.n === '1' ? 16 : 3) / UNIT[unit]).toFixed(4); $('cols').value = 0; page = 0; update();
+    });
+    document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => {
+      document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === t));
+      document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+    });
+    $('prev').onclick = () => { page--; update(); };
+    $('next').onclick = () => { page++; update(); };
+
+    // Icon buttons drive the hidden selects, so saved settings keep working
+    const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+    const art = {
+      orient: { p: 'M7 3h10v18H7z', l: 'M3 7h18v10H3z' },
+      halign: { 0: 'M4 4v16M8 8h10M8 16h7', '0.5': 'M12 4v16M6 8h12M8 16h8', 1: 'M20 4v16M6 8h10M9 16h7' },
+      valign: { 0: 'M4 4h16M8 8v10M16 8v7', '0.5': 'M4 12h16M8 6v12M16 8v8', 1: 'M4 20h16M8 6v10M16 9v7' },
+      cols: { 1: 'M7 6h10M7 12h10M7 18h10', 2: 'M4 6h6M4 12h6M4 18h6M14 6h6M14 12h6M14 18h6', 3: 'M3 6h4M3 12h4M3 18h4M10 6h4M10 12h4M10 18h4M17 6h4M17 12h4M17 18h4' }
+    };
+    const segs = ['orient', 'mode', 'flip', 'cols', 'halign', 'valign', 'toolstyle'];
+    for (const id of segs) {
+      const el = $(id), label = el.parentElement, wrap = document.createElement('div'), box = document.createElement('div');
+      wrap.style.gridColumn = '1/-1'; box.className = 'seg ' + id; box.setAttribute('role', 'group'); box.setAttribute('aria-label', label.firstChild.textContent);
+      label.replaceWith(wrap); wrap.append(label, box); el.hidden = true;
+      for (const o of el.options) {
+        const b = document.createElement('button'); b.dataset.v = o.value; b.title = o.text;
+        b.innerHTML = (art[id]?.[o.value] ? svg(art[id][o.value]) : '') + (id === 'cols' && art.cols[o.value] ? '' : `<span>${o.text}</span>`);
+        b.onclick = () => { el.value = o.value; el.oninput(); };
+        box.append(b);
+      }
+    }
+    // Less-used layout options stay folded so the card images remain close
+    {
+      const more = document.createElement('details'), grid = document.createElement('div');
+      more.innerHTML = '<summary>More layout options</summary>'; grid.className = 'two';
+      const items = ['cols', 'gap', 'halign', 'valign'].map(id => $(id).closest('.two > *')), home = items[0].parentElement;
+      grid.append(...items); more.append(grid); home.after(more);
+    }
+    // Border choices sit under the field. One tap selects that style.
+    {
+      const el = $('bstyle'), box = document.createElement('div'); box.className = 'borders';
+      const line = (d, y = 5, cap = 'butt') => `<path d="M2 ${y}H78" stroke-dasharray="${d}" stroke-linecap="${cap}"/>`;
+      const art = { none: '', solid: line('0'), dashed: line('8 5'), long: line('18 6'), dotted: line('0 6', 5, 'round'), dashdot: line('12 4 2 4'), double: line('0', 3) + line('0', 8), corners: '<path d="M2 9V2h14M64 2h14v7"/>' };
+      const sample = o => o.value === 'none' ? `<span>${o.text}</span>` : `<svg viewBox="0 0 80 11">${art[o.value]}</svg><span>${o.text}</span>`;
+      for (const o of el.options) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.innerHTML = sample(o);
+        b.onclick = () => { el.value = o.value; update(); };
+        box.append(b);
+      }
+      el.hidden = true; el.parentElement.after(box);
+      el.syncSample = () => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.v === el.value); };
+    }
+    const presets = { Minimal: [6, 6, 6, 6], Narrow: [12.7, 12.7, 12.7, 12.7], Normal: [25.4, 25.4, 31.8, 31.8], Moderate: [25.4, 25.4, 19.1, 19.1], Wide: [25.4, 25.4, 50.8, 50.8] };
+    const sidesKeys = ['mt', 'mb', 'ml', 'mr'];
+    for (const [name, m] of Object.entries(presets)) {
+      const b = document.createElement('button'), x = 5 + m[2] / 8, y = 3 + m[0] / 8;
+      b.dataset.m = name; b.title = `Top/bottom ${m[0]} mm, left/right ${m[2]} mm`;
+      b.innerHTML = svg(`M5 3h14v18H5zM${x} ${y}H${24 - x}V${24 - y}H${x}z`) + `<span>${name}</span>`;
+      b.onclick = () => { marginCustom = false; sidesKeys.forEach((k, i) => $(k).value = +(m[i] / UNIT[unit]).toFixed(4)); $('all').value = ''; page = 0; update(); };
+      $('presets').append(b);
+    }
+    let marginCustom = false;
+    {
+      const b = document.createElement('button');
+      b.dataset.m = 'Custom'; b.type = 'button';
+      b.innerHTML = '<span>Custom</span>';
+      b.onclick = () => { marginCustom = true; syncIcons(); };
+      $('presets').append(b);
+    }
+    function marginsMatchPreset() {
+      return Object.values(presets).some(m => m.every((v, i) => Math.abs(val(sidesKeys[i]) - v) < .05));
+    }
+    function syncIcons() {
+      for (const id of segs) for (const b of $(id).parentElement.parentElement.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', b.dataset.v === $(id).value);
+      const matched = marginsMatchPreset();
+      if (!matched) marginCustom = true;
+      const showCustom = marginCustom || !matched;
+      for (const b of $('presets').children) {
+        if (b.dataset.m === 'Custom') b.setAttribute('aria-pressed', showCustom);
+        else b.setAttribute('aria-pressed', !showCustom && presets[b.dataset.m].every((v, i) => Math.abs(val(sidesKeys[i]) - v) < .05));
+      }
+      $('margincustom').hidden = !showCustom;
+    }
+
+    const put = (c, f) => f && load(c, f);
+    const free = () => cards.find(c => !c.img) || cards[0];
+    addEventListener('paste', e => {
+      const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      e.preventDefault();
+      if (files[1]) { put(cards[0], files[0]); put(cards[1], files[1]); } else put(free(), files[0]);
+    });
+    const STATE = ['img', 'gray', 'zoom', 'px', 'py', 'rot', 'fit'];
+    $('newjob').onclick = async () => {
+      if (cards.some(c => c.img) && !await askRemove('Remove both card images and start a new customer?', 'Start new', 'New customer?')) return;
+      for (const c of cards) Object.assign(c, { on: true, img: null, gray: null, zoom: 1, px: 0, py: 0, rot: 0 }); $('copies').value = 1; $('gap').value = +(16 / UNIT[unit]).toFixed(4); page = 0; update();
+    };
+
+    const menu = open => { $('menu').hidden = !open; $('export').setAttribute('aria-expanded', open); };
+    $('export').onclick = e => { e.stopPropagation(); menu($('menu').hidden); };
+    addEventListener('click', () => menu(false));
+    $('keys').onclick = () => $('help').showModal();
+    addEventListener('keydown', e => {
+      const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), typing = e.target.matches('input:not([type=checkbox]):not([type=range]),select');
+      let run;
+      if (k === 'escape') menu(false);
+      if ($('help').open) return;
+      if (mod && !e.altKey) {
+        if (k === 'p') run = doPrint;
+        else if (k === 's') run = () => $('pdf').click();
+        else if (k === 'e' && e.shiftKey) run = () => $('png').click();
+        else if (k === 'o') run = () => cards[e.shiftKey ? 1 : 0].file.click();
+      } else if (e.altKey) {
+        const n = +e.code.replace('Digit', '');
+        if (n >= 1 && n <= 5) run = () => document.querySelectorAll('[data-tab]')[n - 1].click();
+        else if (e.code === 'KeyX') run = () => $('swap').click();
+        else if (e.code === 'KeyN') run = () => $('newjob').click();
+      } else if (!typing) {
+        const tool = { f: 'cover', g: 'contain', r: 'rot', '0': 'reset', delete: 'clear', '+': 'zin', '=': 'zin', '-': 'zout' }[k];
+        if (tool && !$('help').open) run = () => document.querySelector(`[data-a=${tool}]`).click();
+        else if (k === '?') run = () => $('help').showModal();
+        else if (k === 'arrowleft' && !e.target.matches('[type=range]')) run = () => $('prev').click();
+        else if (k === 'arrowright' && !e.target.matches('[type=range]')) run = () => $('next').click();
+      }
+      if (run) { e.preventDefault(); if (!e.repeat) run(); }
+    });
+    const act = {
+      cover: () => { sel.fit = 'cover'; sel.px = sel.py = 0; }, contain: () => { sel.fit = 'contain'; sel.px = sel.py = 0; },
+      zin: () => sel.zoom = Math.min(2.5, +(sel.zoom + .05).toFixed(2)), zout: () => sel.zoom = Math.max(.5, +(sel.zoom - .05).toFixed(2)),
+      rot: () => { sel.rot = (sel.rot + 90) % 360; sel.px = sel.py = 0; }, reset: () => Object.assign(sel, { zoom: 1, px: 0, py: 0, rot: 0 }),
+      clear: () => Object.assign(sel, { img: null, gray: null, zoom: 1, px: 0, py: 0, rot: 0 })
+    };
+    function askRemove(text, ok, title) {
+      return new Promise(resolve => {
+        const d = $('confirm'), yes = $('confirm-ok'), label = ok || 'Remove';
+        d.querySelector('h2').textContent = title || 'Remove this image?';
+        $('confirm-text').textContent = text;
+        yes.textContent = label;
+        yes.classList.toggle('danger', label === 'Remove');
+        yes.classList.toggle('primary', label !== 'Remove');
+        const done = () => { d.removeEventListener('close', done); resolve(d.returnValue === 'ok'); };
+        d.addEventListener('close', done);
+        d.returnValue = '';
+        d.showModal();
+      });
+    }
+    document.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+      if (b.dataset.a === 'clear') {
+        if (!sel.img) { say('There is no image to remove.'); return; }
+        if (!await askRemove('Remove the ' + sel.side.toLowerCase() + ' image?')) return;
+      }
+      if (b.dataset.a === 'swap') {
+        if (!cards.some(c => c.img)) { say('There is no image to swap.'); return; }
+        if (!await askRemove('Swap the front and back images?', 'Swap', 'Swap sides?')) return;
+        const [a, c] = cards; for (const k of STATE) [a[k], c[k]] = [c[k], a[k]];
+        update(); return;
+      }
+      act[b.dataset.a](); update();
+    });
+    new ResizeObserver(update).observe(view);
+    update();
+  </script>
 </body>
+
 </html>

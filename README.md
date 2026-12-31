@@ -6,6 +6,7 @@ Card images are processed in the browser and are never uploaded.
 
 ## Features
 
+- Sidebar: Images, Card layout, Page layout, Style, Settings
 - Card types: CNIC, Driving Licence, Vehicle Card, Student Card, Employee Card or a custom name
 - Front and back images by file picker, drag and drop, or paste, with an Include checkbox for each side
 - Fill, fit, zoom, rotate, drag to pan, swap sides
@@ -22,7 +23,7 @@ Card images are processed in the browser and are never uploaded.
 
 ```
 id-card-print/
-├── index.html          # The whole app. A temporary page sits here until you replace it.
+├── index.html          # The whole app: HTML, CSS and JavaScript
 ├── README.md           # This guide
 ├── AGENTS.md           # Instructions for Cursor, Claude, and other agents
 ├── .gitignore          # Keeps customer files and test output out of Git
@@ -34,7 +35,7 @@ id-card-print/
 └── tests/e2e/          # Playwright checks. Not part of the published site.
 ```
 
-Rename `cnic-a4-print.html` to `index.html` and replace the temporary page. GitHub Pages opens `index.html` automatically.
+GitHub Pages opens `index.html` automatically.
 
 The shop page has no build step and no backend. Node is only for the local Playwright tests. The one runtime dependency is jsPDF 4.0.0, loaded from jsDelivr. Without internet, use Print and choose "Save as PDF".
 
@@ -96,7 +97,7 @@ On a Mac, use ⌘ for Ctrl and Option for Alt.
 | Ctrl + V | Paste card image |
 | Ctrl + O / Ctrl + Shift + O | Choose front / back image |
 | Alt + X / Alt + N | Swap sides / new customer |
-| Alt + 1 to 4 | Switch tab |
+| Alt + 1 to 5 | Switch tab: Images, Card layout, Page layout, Style, Settings |
 | ← → | Change page |
 | F / G | Fill / fit |
 | + / - | Zoom |
@@ -172,7 +173,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`tests/e2e/smoke.spec.js` checks the temporary landing page. `tests/e2e/print-sheet.spec.js` stays skipped until the real `index.html` replaces it.
+`npm run test:e2e` loads the real page, checks layout, exports, and image privacy, and skips nothing that the browser can verify. A physical print measurement is still a shop check.
 
 ## Check before customer use
 
